@@ -1,5 +1,6 @@
 package com.laboratorio.labanalise.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
@@ -26,7 +27,9 @@ public class Equipamento {
     private String fabricante;
     private String modelo;
     private String numeroSerie;
+    private String numeroPatrimonio;
     private String descricao;
+    private String localizacao;
 
     @Enumerated(EnumType.STRING)
     private StatusEquipamento status;
@@ -70,8 +73,14 @@ public class Equipamento {
     public String getNumeroSerie() { return numeroSerie; }
     public void setNumeroSerie(String numeroSerie) { this.numeroSerie = numeroSerie; }
 
+    public String getNumeroPatrimonio() { return numeroPatrimonio; }
+    public void setNumeroPatrimonio(String numeroPatrimonio) { this.numeroPatrimonio = numeroPatrimonio; }
+
     public String getDescricao() { return descricao; }
     public void setDescricao(String descricao) { this.descricao = descricao; }
+
+    public String getLocalizacao() { return localizacao; }
+    public void setLocalizacao(String localizacao) { this.localizacao = localizacao; }
 
     public StatusEquipamento getStatus() { return status; }
     public void setStatus(StatusEquipamento status) { this.status = status; }
@@ -88,6 +97,7 @@ public class Equipamento {
     public Instant getAtualizadoEm() { return atualizadoEm; }
     public void setAtualizadoEm(Instant atualizadoEm) { this.atualizadoEm = atualizadoEm; }
 
+    @JsonIgnore
     public Set<Procedimento> getProcedimentos() { return procedimentos; }
     public void setProcedimentos(Set<Procedimento> procedimentos) { this.procedimentos = procedimentos; }
 }

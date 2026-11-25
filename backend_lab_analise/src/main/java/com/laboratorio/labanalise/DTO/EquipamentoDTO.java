@@ -12,7 +12,9 @@ public class EquipamentoDTO {
     private String fabricante;
     private String modelo;
     private String numeroSerie;
+    private String numeroPatrimonio;
     private String descricao;
+    private String localizacao;
     private StatusEquipamento status;
     private List<Long> procedimentosIds;
 
@@ -24,7 +26,9 @@ public class EquipamentoDTO {
         this.fabricante = equipamento.getFabricante();
         this.modelo = equipamento.getModelo();
         this.numeroSerie = equipamento.getNumeroSerie();
+        this.numeroPatrimonio = equipamento.getNumeroPatrimonio();
         this.descricao = equipamento.getDescricao();
+        this.localizacao = equipamento.getLocalizacao();
         this.status = equipamento.getStatus();
         if (equipamento.getProcedimentos() != null) {
             this.procedimentosIds = equipamento.getProcedimentos()
@@ -50,8 +54,14 @@ public class EquipamentoDTO {
     public String getNumeroSerie() { return numeroSerie; }
     public void setNumeroSerie(String numeroSerie) { this.numeroSerie = numeroSerie; }
 
+    public String getNumeroPatrimonio() { return numeroPatrimonio; }
+    public void setNumeroPatrimonio(String numeroPatrimonio) { this.numeroPatrimonio = numeroPatrimonio; }
+
     public String getDescricao() { return descricao; }
     public void setDescricao(String descricao) { this.descricao = descricao; }
+
+    public String getLocalizacao() { return localizacao; }
+    public void setLocalizacao(String localizacao) { this.localizacao = localizacao; }
 
     public StatusEquipamento getStatus() { return status; }
     public void setStatus(StatusEquipamento status) { this.status = status; }

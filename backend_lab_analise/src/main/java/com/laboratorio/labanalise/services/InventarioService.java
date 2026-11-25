@@ -1,21 +1,26 @@
 package com.laboratorio.labanalise.services;
 
+import com.laboratorio.labanalise.DTO.CoberturaReagenteDTO;
+import com.laboratorio.labanalise.DTO.ConferenciaDashboardDTO;
+import com.laboratorio.labanalise.DTO.ConferenciaRecenteDTO;
 import com.laboratorio.labanalise.DTO.InventarioItemDTO;
 import com.laboratorio.labanalise.DTO.InventarioResumoDTO;
+import com.laboratorio.labanalise.DTO.MotivoContagemDTO;
+import com.laboratorio.labanalise.DTO.PerdaSobraReagenteDTO;
+import com.laboratorio.labanalise.DTO.ReagenteDivergenciaDTO;
+import com.laboratorio.labanalise.DTO.TendenciaMensalDTO;
+import com.laboratorio.labanalise.DTO.TendenciasReagenteDTO;
 import com.laboratorio.labanalise.model.Equipamento;
 import com.laboratorio.labanalise.model.FrascoReagente;
 import com.laboratorio.labanalise.model.Reagente;
-import com.laboratorio.labanalise.model.Residuo;
+import com.laboratorio.labanalise.model.enums.MotivoAjusteEstoque;
 import com.laboratorio.labanalise.model.enums.StatusEquipamento;
-import com.laboratorio.labanalise.model.enums.StatusFrasco;
-import com.laboratorio.labanalise.model.enums.StatusResiduo;
+import com.laboratorio.labanalise.model.enums.TipoQuantidadeMinima;
+import com.laboratorio.labanalise.model.enums.UnidadeReagente;
+import com.laboratorio.labanalise.repositories.ConferenciaEstoqueRepository;
 import com.laboratorio.labanalise.repositories.EquipamentoRepository;
-import com.laboratorio.labanalise.repositories.FrascoReagenteRepository;
-import com.laboratorio.labanalise.repositories.MovimentacaoEquipamentoRepository;
 import com.laboratorio.labanalise.repositories.MovimentacaoReagenteRepository;
-import com.laboratorio.labanalise.repositories.MovimentacaoResiduoRepository;
 import com.laboratorio.labanalise.repositories.ReagenteRepository;
-import com.laboratorio.labanalise.repositories.ResiduoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -25,7 +30,12 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 public class InventarioService {
@@ -37,19 +47,15 @@ public class InventarioService {
     private EquipamentoRepository equipamentoRepository;
 
     @Autowired
-    private ResiduoRepository residuoRepository;
-
-    @Autowired
-    private FrascoReagenteRepository frascoReagenteRepository;
-
-    @Autowired
     private MovimentacaoReagenteRepository movimentacaoReagenteRepository;
 
     @Autowired
-    private MovimentacaoEquipamentoRepository movimentacaoEquipamentoRepository;
+    private ConferenciaEstoqueRepository conferenciaEstoqueRepository;
 
     @Autowired
-    private MovimentacaoResiduoRepository movimentacaoResiduoRepository;
+    private FrascoReagenteService frascoReagenteService;
+
+    private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
     // -------------------------
     // Mapeamento sort DTO → entidade
@@ -70,22 +76,6 @@ public class InventarioService {
             "status",          "status"
     );
 
-    private static final Map<String, String> RESIDUO_SORT_MAP = Map.of(
-            "nome",            "nome",
-            "descricao",       "tipo",
-            "quantidade",      "quantidade",
-            "unidade",         "unidadeMedida",
-            "status",          "status"
-    );
-
-    private static final Map<String, String> FRASCO_SORT_MAP = Map.of(
-            "nome",            "reagente.nome",
-            "quantidade",      "quantidadeAtual",
-            "unidade",         "reagente.unidadeReagente",
-            "informacaoExtra", "dataValidade",
-            "status",          "status"
-    );
-
     // -------------------------
     // Listagens paginadas
     // -------------------------
@@ -99,14 +89,25 @@ public class InventarioService {
                 .map(this::equipamentoToDTO);
     }
 
-    public Page<InventarioItemDTO> listarResiduos(Pageable pageable) {
-        return residuoRepository.findAll(remapSort(pageable, RESIDUO_SORT_MAP, "nome"))
-                .map(this::residuoToDTO);
+    // Só os reagentes com estoque baixo, já prontos pra exibir — usado no
+    // card de reposição da Home.
+    public List<InventarioItemDTO> listarReagentesEstoqueBaixo() {
+        return reagenteRepository.findAll().stream()
+                .map(this::reagenteToDTO)
+                .filter(dto -> Boolean.TRUE.equals(dto.getEstoqueBaixo()))
+                .toList();
     }
 
-    public Page<InventarioItemDTO> listarFrascos(Pageable pageable) {
-        return frascoReagenteRepository.findAll(remapSort(pageable, FRASCO_SORT_MAP, "reagente.nome"))
-                .map(this::frascoToDTO);
+    // Distribuição mensal de cadastro/vencimento de reagentes — usada no
+    // gráfico de Tendências da Home.
+    public TendenciasReagenteDTO tendencias() {
+        List<TendenciaMensalDTO> cadastrados = reagenteRepository.contarCadastradosPorMes().stream()
+                .map(row -> new TendenciaMensalDTO(((Number) row[0]).intValue(), ((Number) row[1]).longValue()))
+                .toList();
+        List<TendenciaMensalDTO> vencidos = reagenteRepository.contarVencidosPorMes().stream()
+                .map(row -> new TendenciaMensalDTO(((Number) row[0]).intValue(), ((Number) row[1]).longValue()))
+                .toList();
+        return new TendenciasReagenteDTO(cadastrados, vencidos);
     }
 
     // -------------------------
@@ -120,15 +121,10 @@ public class InventarioService {
 
         // Reagentes
         dto.setTotalReagentes(reagenteRepository.count());
-        dto.setReagentesVencidos(reagenteRepository.countVencidos(hojeDate));
-        dto.setReagentesProximosVencimento(reagenteRepository.countProximosVencimento(hojeDate, limite30dias));
+        dto.setReagentesVencidos(frascoReagenteService.contarReagentesComFrascoVencido(hojeDate));
+        dto.setReagentesProximosVencimento(frascoReagenteService.contarReagentesComFrascoProximoVencimento(hojeDate, limite30dias));
         dto.setReagentesControlados(reagenteRepository.countControlados());
-
-        // Frascos
-        dto.setTotalFrascos(frascoReagenteRepository.count());
-        dto.setFrascosVazios(frascoReagenteRepository.countByStatus(StatusFrasco.VAZIO));
-        dto.setFrascosEmUso(frascoReagenteRepository.countByStatus(StatusFrasco.EM_USO));
-        dto.setFrascosCheios(frascoReagenteRepository.countByStatus(StatusFrasco.CHEIO));
+        dto.setReagentesEstoqueBaixo(contarReagentesEstoqueBaixo());
 
         // Equipamentos
         dto.setTotalEquipamentos(equipamentoRepository.count());
@@ -136,34 +132,28 @@ public class InventarioService {
         dto.setEquipamentosEmManutencao(equipamentoRepository.countByStatus(StatusEquipamento.MANUTENCAO));
         dto.setEquipamentosInativos(equipamentoRepository.countByStatus(StatusEquipamento.INATIVO));
 
-        // Resíduos
-        dto.setTotalResiduos(residuoRepository.count());
-        dto.setResiduosEmEstoque(residuoRepository.countByStatus(StatusResiduo.EM_ESTOQUE));
-        dto.setResiduosTratados(residuoRepository.countByStatus(StatusResiduo.TRATADO));
-        dto.setResiduosDescartados(residuoRepository.countByStatus(StatusResiduo.DESCARTADO));
-
-        // Movimentações por período — nomes distintos de hojeDate para evitar conflito
+        // Movimentações de reagentes por período
         LocalDateTime inicioHoje = hojeDate.atStartOfDay();
         LocalDateTime inicio7Dias = inicioHoje.minusDays(7);
         LocalDateTime inicio30Dias = inicioHoje.minusDays(30);
 
-        dto.setMovimentacoesHoje(
-                movimentacaoReagenteRepository.countByDataMovimentacaoAfter(inicioHoje) +
-                        movimentacaoEquipamentoRepository.countByDataMovimentacaoAfter(inicioHoje) +
-                        movimentacaoResiduoRepository.countByDataMovimentacaoAfter(inicioHoje)
-        );
-        dto.setMovimentacoes7Dias(
-                movimentacaoReagenteRepository.countByDataMovimentacaoAfter(inicio7Dias) +
-                        movimentacaoEquipamentoRepository.countByDataMovimentacaoAfter(inicio7Dias) +
-                        movimentacaoResiduoRepository.countByDataMovimentacaoAfter(inicio7Dias)
-        );
-        dto.setMovimentacoes30Dias(
-                movimentacaoReagenteRepository.countByDataMovimentacaoAfter(inicio30Dias) +
-                        movimentacaoEquipamentoRepository.countByDataMovimentacaoAfter(inicio30Dias) +
-                        movimentacaoResiduoRepository.countByDataMovimentacaoAfter(inicio30Dias)
-        );
+        dto.setMovimentacoesHoje(movimentacaoReagenteRepository.countByDataMovimentacaoAfter(inicioHoje));
+        dto.setMovimentacoes7Dias(movimentacaoReagenteRepository.countByDataMovimentacaoAfter(inicio7Dias));
+        dto.setMovimentacoes30Dias(movimentacaoReagenteRepository.countByDataMovimentacaoAfter(inicio30Dias));
 
         return dto;
+    }
+
+    // Conta reagentes com limite de reposição configurado cujo estoque real
+    // (frascos ou volume, conforme configurado) já caiu para esse limite ou
+    // abaixo.
+    private long contarReagentesEstoqueBaixo() {
+        return reagenteRepository.findAll().stream()
+                .filter(r -> r.getQuantidadeMinima() != null)
+                .filter(r -> isEstoqueBaixo(r,
+                        frascoReagenteService.listarDisponiveisPorReagente(r).size(),
+                        frascoReagenteService.somarQuantidadeAtualPorReagente(r)))
+                .count();
     }
 
     // -------------------------
@@ -181,11 +171,37 @@ public class InventarioService {
     }
 
     private InventarioItemDTO reagenteToDTO(Reagente r) {
-        return new InventarioItemDTO(
+        // Frascos com conteúdo, já ordenados por validade (FEFO) — usados
+        // tanto pra somar o estoque real quanto pra achar a validade que
+        // importa de verdade. O campo Reagente.dataValidade não serve mais
+        // pra isso: uma reposição com lote novo o sobrescreve e esconde
+        // frascos antigos ainda vencidos na prateleira.
+        List<FrascoReagente> disponiveis = frascoReagenteService.listarDisponiveisPorReagente(r);
+        double quantidadeEmEstoque = disponiveis.stream().mapToDouble(FrascoReagente::getQuantidadeAtual).sum();
+        LocalDate validadeMaisProxima = disponiveis.isEmpty() ? r.getDataValidade() : disponiveis.get(0).getDataValidade();
+
+        InventarioItemDTO dto = new InventarioItemDTO(
                 r.getId(), r.getNome(), "REAGENTE",
                 r.getMarca() + " — Lote: " + r.getLote(),
-                (double) r.getQuantidadeDeFrascos(), "frascos",
-                r.getTipo().name(), "Validade: " + r.getDataValidade());
+                quantidadeEmEstoque, r.getUnidadeReagente().name(),
+                r.getTipo().name(), "Validade: " + validadeMaisProxima.format(FORMATO_DATA));
+        dto.setQuantidadeFrascos(disponiveis.size());
+        dto.setQuantidadeMinima(r.getQuantidadeMinima());
+        dto.setUnidadeQuantidadeMinima(r.getUnidadeQuantidadeMinima() != null ? r.getUnidadeQuantidadeMinima().name() : null);
+        dto.setEstoqueBaixo(isEstoqueBaixo(r, disponiveis.size(), quantidadeEmEstoque));
+        return dto;
+    }
+
+    // Compara o limite configurado contra frascos (contagem) ou volume/massa
+    // (soma), dependendo do que r.unidadeQuantidadeMinima diz que o limite
+    // representa. Nula = trata como VOLUME, por compatibilidade com os
+    // poucos valores já salvos antes dessa distinção existir.
+    private boolean isEstoqueBaixo(Reagente r, int quantidadeFrascosDisponiveis, double quantidadeEmEstoque) {
+        if (r.getQuantidadeMinima() == null) return false;
+        TipoQuantidadeMinima tipo = r.getUnidadeQuantidadeMinima() != null
+                ? r.getUnidadeQuantidadeMinima() : TipoQuantidadeMinima.VOLUME;
+        double valorAtual = tipo == TipoQuantidadeMinima.FRASCOS ? quantidadeFrascosDisponiveis : quantidadeEmEstoque;
+        return valorAtual <= r.getQuantidadeMinima();
     }
 
     private InventarioItemDTO equipamentoToDTO(Equipamento e) {
@@ -196,20 +212,97 @@ public class InventarioService {
                 "Nº Série: " + e.getNumeroSerie());
     }
 
-    private InventarioItemDTO residuoToDTO(Residuo r) {
-        return new InventarioItemDTO(
-                r.getId(), r.getNome(), "RESIDUO",
-                r.getTipo() + " — " + r.getEstadoFisico(),
-                r.getQuantidade(), r.getUnidadeMedida(),
-                r.getStatus().name(), r.getObservacao());
+    // -------------------------
+    // Painel de conferências (acurácia de estoque)
+    // -------------------------
+    public ConferenciaDashboardDTO dashboardConferencias() {
+        ConferenciaDashboardDTO dto = new ConferenciaDashboardDTO();
+
+        long total = conferenciaEstoqueRepository.count();
+        long divergentes = conferenciaEstoqueRepository.countDivergentes();
+
+        dto.setTotalConferencias(total);
+        dto.setTotalDivergencias(divergentes);
+        dto.setTaxaAcuracia(total == 0 ? 100.0 : (100.0 * (total - divergentes) / total));
+
+        dto.setPerdasPorReagente(
+                conferenciaEstoqueRepository.perdasPorReagente().stream()
+                        .limit(5)
+                        .map(row -> new PerdaSobraReagenteDTO((String) row[0], ((UnidadeReagente) row[1]).name(), (Double) row[2]))
+                        .toList()
+        );
+        dto.setSobrasPorReagente(
+                conferenciaEstoqueRepository.sobrasPorReagente().stream()
+                        .limit(5)
+                        .map(row -> new PerdaSobraReagenteDTO((String) row[0], ((UnidadeReagente) row[1]).name(), (Double) row[2]))
+                        .toList()
+        );
+
+        dto.setPorMotivo(
+                conferenciaEstoqueRepository.countPorMotivo().stream()
+                        .map(row -> new MotivoContagemDTO((MotivoAjusteEstoque) row[0], (Long) row[1]))
+                        .toList()
+        );
+
+        dto.setRankingDivergencias(
+                conferenciaEstoqueRepository.rankingReagentesDivergentes().stream()
+                        .limit(5)
+                        .map(row -> new ReagenteDivergenciaDTO((String) row[0], (Long) row[1]))
+                        .toList()
+        );
+
+        List<ConferenciaRecenteDTO> recentes = conferenciaEstoqueRepository.findTop10ByOrderByDataConferenciaDesc()
+                .stream()
+                .map(c -> new ConferenciaRecenteDTO(
+                        c.getId(),
+                        c.getReagente().getNome(),
+                        c.getDiferenca(),
+                        c.getReagente().getUnidadeReagente().name(),
+                        c.getMotivo() != null ? c.getMotivo().name() : null,
+                        c.getObservacao(),
+                        c.getDetalheContagem(),
+                        c.getRegistradoPor(),
+                        c.getDataConferencia(),
+                        c.getMotivoOriginal() != null ? c.getMotivoOriginal().name() : null,
+                        c.getObservacaoOriginal(),
+                        c.getEditadoPor(),
+                        c.getEditadoEm()))
+                .toList();
+        dto.setUltimasConferencias(recentes);
+
+        dto.setCoberturaConferencias(montarCobertura());
+
+        return dto;
     }
 
-    private InventarioItemDTO frascoToDTO(FrascoReagente f) {
-        return new InventarioItemDTO(
-                f.getId(), f.getReagente().getNome(), "FRASCO",
-                "Capacidade: " + f.getCapacidadeMaxima(),
-                f.getQuantidadeAtual(),
-                f.getReagente().getUnidadeReagente().name(),
-                f.getStatus().name(), "Validade: " + f.getDataValidade());
+    // Quais reagentes já foram conferidos, quando pela última vez, e quais
+    // nunca foram — é o que orienta "o que conferir a seguir", já que o
+    // resto do painel só descreve conferências que já aconteceram.
+    private List<CoberturaReagenteDTO> montarCobertura() {
+        Map<Long, LocalDateTime> ultimaPorReagente = conferenciaEstoqueRepository.ultimaConferenciaPorReagente().stream()
+                .collect(Collectors.toMap(
+                        row -> (Long) row[0],
+                        row -> (LocalDateTime) row[1]
+                ));
+
+        LocalDate hoje = LocalDate.now();
+
+        List<CoberturaReagenteDTO> cobertura = reagenteRepository.findAll().stream()
+                .map(r -> {
+                    LocalDateTime ultima = ultimaPorReagente.get(r.getId());
+                    Long dias = ultima != null
+                            ? ChronoUnit.DAYS.between(ultima.toLocalDate(), hoje)
+                            : null;
+                    return new CoberturaReagenteDTO(r.getNome(), r.isControlado(), ultima, dias);
+                })
+                .sorted(
+                        Comparator.comparing(CoberturaReagenteDTO::isControlado, Comparator.reverseOrder())
+                                .thenComparing(c -> c.getDiasSemConferencia() == null ? Long.MAX_VALUE : c.getDiasSemConferencia(),
+                                        Comparator.reverseOrder())
+                )
+                .toList();
+
+        return cobertura;
     }
+
 }

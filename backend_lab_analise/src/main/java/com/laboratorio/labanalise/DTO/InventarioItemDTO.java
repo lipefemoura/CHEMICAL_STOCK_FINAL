@@ -10,6 +10,10 @@ public class InventarioItemDTO {
     private String unidade;
     private String status;
     private String informacaoExtra; // validade, modelo, estado físico, etc.
+    private Integer quantidadeFrascos; // frascos com conteúdo (CHEIO/EM_USO) — só para reagente
+    private Double quantidadeMinima; // limite de alerta de reposição — só para reagente, opcional
+    private String unidadeQuantidadeMinima; // "FRASCOS" ou "VOLUME" — o que quantidadeMinima representa
+    private Boolean estoqueBaixo; // já calculado no back, considerando a unidade acima
 
     public InventarioItemDTO() {}
 
@@ -49,4 +53,16 @@ public class InventarioItemDTO {
 
     public String getInformacaoExtra() { return informacaoExtra; }
     public void setInformacaoExtra(String informacaoExtra) { this.informacaoExtra = informacaoExtra; }
+
+    public Integer getQuantidadeFrascos() { return quantidadeFrascos; }
+    public void setQuantidadeFrascos(Integer quantidadeFrascos) { this.quantidadeFrascos = quantidadeFrascos; }
+
+    public Double getQuantidadeMinima() { return quantidadeMinima; }
+    public void setQuantidadeMinima(Double quantidadeMinima) { this.quantidadeMinima = quantidadeMinima; }
+
+    public String getUnidadeQuantidadeMinima() { return unidadeQuantidadeMinima; }
+    public void setUnidadeQuantidadeMinima(String unidadeQuantidadeMinima) { this.unidadeQuantidadeMinima = unidadeQuantidadeMinima; }
+
+    public Boolean getEstoqueBaixo() { return estoqueBaixo; }
+    public void setEstoqueBaixo(Boolean estoqueBaixo) { this.estoqueBaixo = estoqueBaixo; }
 }

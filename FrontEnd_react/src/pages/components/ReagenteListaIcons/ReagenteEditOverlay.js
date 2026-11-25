@@ -1,34 +1,64 @@
 import React, { useState, useEffect } from 'react';
 import {
     Box, Modal, Typography, Autocomplete, IconButton,
-    TextField, Button
+    TextField, Button, Alert, MenuItem, Select, InputLabel, FormControl
 } from '@mui/material';
 import { FaTimes } from 'react-icons/fa';
+import { atualizarReagenteParcial, verificarIncompatibilidade } from '../../../services/reagenteService';
 
 const ReagenteEditOverlay = ({ open, onClose, reagente, onSave }) => {
 
     const [editReagente, setEditReagente] = useState({
         nome: reagente?.nome || '',
-        dataVencimento: reagente?.dataVencimento || '',
-        fabricante: reagente?.fabricante || '',
+        dataValidade: reagente?.dataValidade || '',
+        marca: reagente?.marca || '',
         lote: reagente?.lote || '',
+        localizacao: reagente?.localizacao || '',
+        quantidadeMinima: reagente?.quantidadeMinima ?? '',
+        unidadeQuantidadeMinima: reagente?.unidadeQuantidadeMinima || 'FRASCOS',
         id: reagente?.id || null
     });
 
     const [message, setMessage] = useState('');
+    const [avisosIncompatibilidade, setAvisosIncompatibilidade] = useState([]);
 
     // Atualiza quando o reagente muda
     useEffect(() => {
         if (reagente) {
             setEditReagente({
                 nome: reagente.nome || '',
-                dataVencimento: reagente.dataVencimento || '',
-                fabricante: reagente.fabricante || '',
+                dataValidade: reagente.dataValidade || '',
+                marca: reagente.marca || '',
                 lote: reagente.lote || '',
+                localizacao: reagente.localizacao || '',
+                quantidadeMinima: reagente.quantidadeMinima ?? '',
+                unidadeQuantidadeMinima: reagente.unidadeQuantidadeMinima || 'FRASCOS',
                 id: reagente.id
             });
         }
     }, [reagente]);
+
+    // Verifica incompatibilidade química quando a localização muda
+    useEffect(() => {
+        const verificar = async () => {
+            if (!editReagente.localizacao || !reagente?.tipo) {
+                setAvisosIncompatibilidade([]);
+                return;
+            }
+            try {
+                const avisos = await verificarIncompatibilidade(
+                    editReagente.localizacao,
+                    reagente.tipo,
+                    editReagente.id
+                );
+                setAvisosIncompatibilidade(avisos || []);
+            } catch (error) {
+                console.error('Erro ao verificar incompatibilidade:', error);
+            }
+        };
+        verificar();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [editReagente.localizacao]);
 
     const handleChange = (event) => {
         const { name, value } = event.target;
@@ -47,29 +77,21 @@ const ReagenteEditOverlay = ({ open, onClose, reagente, onSave }) => {
 
             const updatedData = {
                 nome: editReagente.nome,
-                dataVencimento: editReagente.dataVencimento,
-                fabricante: editReagente.fabricante,
-                lote: editReagente.lote
+                dataValidade: editReagente.dataValidade,
+                marca: editReagente.marca,
+                lote: editReagente.lote,
+                localizacao: editReagente.localizacao,
+                quantidadeMinima: editReagente.quantidadeMinima === '' ? null : Number(editReagente.quantidadeMinima),
+                unidadeQuantidadeMinima: editReagente.quantidadeMinima === '' ? null : editReagente.unidadeQuantidadeMinima
             };
 
-            const response = await fetch(`http://localhost:8080/reagente/${editReagente.id}`, {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(updatedData)
-            });
-
-            if (response.ok) {
-                const updatedReagente = await response.json();
-                if (typeof onSave === 'function') onSave(updatedReagente);
-                setMessage('Reagente atualizado com sucesso!');
-                setTimeout(() => setMessage(''), 3000);
-                onClose();
-            } else {
-                const errorText = await response.text();
-                setMessage('Erro ao atualizar reagente: ' + errorText);
-            }
+            const updatedReagente = await atualizarReagenteParcial(editReagente.id, updatedData);
+            if (typeof onSave === 'function') onSave(updatedReagente);
+            setMessage('Reagente atualizado com sucesso!');
+            setTimeout(() => setMessage(''), 3000);
+            onClose();
         } catch (error) {
-            setMessage('Erro ao fazer requisição: ' + error.message);
+            setMessage('Erro ao atualizar reagente: ' + (error?.mensagem || error?.message || ''));
         }
     };
 
@@ -97,19 +119,19 @@ const ReagenteEditOverlay = ({ open, onClose, reagente, onSave }) => {
                     margin="normal"
                 />
                 <TextField
-                    label="Data de Vencimento"
-                    name="dataVencimento"
+                    label="Data de Validade"
+                    name="dataValidade"
                     type="date"
-                    value={editReagente.dataVencimento}
+                    value={editReagente.dataValidade}
                     onChange={handleChange}
                     fullWidth
                     margin="normal"
                     InputLabelProps={{ shrink: true }}
                 />
                 <TextField
-                    label="Fabricante"
-                    name="fabricante"
-                    value={editReagente.fabricante}
+                    label="Marca"
+                    name="marca"
+                    value={editReagente.marca}
                     onChange={handleChange}
                     fullWidth
                     margin="normal"
@@ -122,6 +144,43 @@ const ReagenteEditOverlay = ({ open, onClose, reagente, onSave }) => {
                     fullWidth
                     margin="normal"
                 />
+                <TextField
+                    label="Localização"
+                    name="localizacao"
+                    value={editReagente.localizacao}
+                    onChange={handleChange}
+                    fullWidth
+                    margin="normal"
+                />
+                <Box display="flex" gap={2} mt={2}>
+                    <TextField
+                        label="Quantidade mínima em estoque (opcional)"
+                        name="quantidadeMinima"
+                        type="number"
+                        value={editReagente.quantidadeMinima}
+                        onChange={handleChange}
+                        fullWidth
+                        helperText="Quando o estoque cair para esse valor ou abaixo, o reagente aparece como estoque baixo no inventário."
+                    />
+                    <FormControl sx={{ minWidth: 200 }} disabled={editReagente.quantidadeMinima === ''}>
+                        <InputLabel>Medido em</InputLabel>
+                        <Select
+                            name="unidadeQuantidadeMinima"
+                            value={editReagente.unidadeQuantidadeMinima}
+                            label="Medido em"
+                            onChange={handleChange}
+                        >
+                            <MenuItem value="FRASCOS">Frascos</MenuItem>
+                            <MenuItem value="VOLUME">Volume total ({reagente?.unidadeReagente || 'unidade do reagente'})</MenuItem>
+                        </Select>
+                    </FormControl>
+                </Box>
+
+                {avisosIncompatibilidade.length > 0 && (
+                    <Alert severity="warning" sx={{ mt: 1 }}>
+                        Já há reagente(s) quimicamente incompatível(is) nesta localização: {avisosIncompatibilidade.join(', ')}.
+                    </Alert>
+                )}
 
                 {message && (
                     <Typography variant="body2" color="error" mt={2}>

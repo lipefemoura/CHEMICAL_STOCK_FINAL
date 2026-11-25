@@ -1,5 +1,6 @@
 package com.laboratorio.labanalise.DTO;
 
+import com.laboratorio.labanalise.model.enums.TipoQuantidadeMinima;
 import com.laboratorio.labanalise.model.enums.TipoReagente;
 import com.laboratorio.labanalise.model.enums.UnidadeReagente;
 
@@ -19,6 +20,9 @@ public class ReagenteDTO {
     private UnidadeReagente unidadeReagente;
     private Integer quantidadeDeFrascos;
     private Double quantidadePorFrasco;
+    private String localizacao;
+    private Double quantidadeMinima;
+    private TipoQuantidadeMinima unidadeQuantidadeMinima;
     private Double quantidadeTotal;
     private Double quantidadeAtual;
     private String cadastradoPor;
@@ -117,6 +121,30 @@ public class ReagenteDTO {
 
     public void setQuantidadePorFrasco(Double quantidadePorFrasco) {
         this.quantidadePorFrasco = quantidadePorFrasco;
+    }
+
+    public String getLocalizacao() {
+        return localizacao;
+    }
+
+    public void setLocalizacao(String localizacao) {
+        this.localizacao = localizacao;
+    }
+
+    public Double getQuantidadeMinima() {
+        return quantidadeMinima;
+    }
+
+    public void setQuantidadeMinima(Double quantidadeMinima) {
+        this.quantidadeMinima = quantidadeMinima;
+    }
+
+    public TipoQuantidadeMinima getUnidadeQuantidadeMinima() {
+        return unidadeQuantidadeMinima;
+    }
+
+    public void setUnidadeQuantidadeMinima(TipoQuantidadeMinima unidadeQuantidadeMinima) {
+        this.unidadeQuantidadeMinima = unidadeQuantidadeMinima;
     }
 
     public Double getQuantidadeTotal() {

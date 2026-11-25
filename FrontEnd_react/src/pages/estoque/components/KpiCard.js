@@ -7,11 +7,11 @@ import {
   Button,
   Modal,
   Divider,
-  Chip,
 } from "@mui/material";
 
-import IndicadoresCardsStyles from "../../../styles/indicadoresCardsEstilo";
-
+/* ======================================================
+   KPI CARD COM MODAL (OVERLAY)
+====================================================== */
 const KpiCard = ({ title, value, icon, color, subtitle, modalContent }) => {
   const [open, setOpen] = useState(false);
 
@@ -21,11 +21,10 @@ const KpiCard = ({ title, value, icon, color, subtitle, modalContent }) => {
         sx={{
           height: "100%",
           borderLeft: `6px solid ${color}`,
-          display: "flex",
-          flexDirection: "column",
+          position: "relative",
         }}
       >
-        <CardContent sx={{ flexGrow: 1 }}>
+        <CardContent>
           <Box display="flex" justifyContent="space-between">
             <Box>
               <Typography variant="subtitle2" color="text.secondary">
@@ -45,33 +44,34 @@ const KpiCard = ({ title, value, icon, color, subtitle, modalContent }) => {
 
             <Box sx={{ color }}>{icon}</Box>
           </Box>
-        </CardContent>
 
-        {/* BOTÃO VER MAIS */}
-        {modalContent && (
-          <Box px={2} pb={2}>
+          {/* BOTÃO VER MAIS */}
+          {modalContent && (
             <Button
-              fullWidth
+              size="small"
               variant="outlined"
               onClick={() => setOpen(true)}
               sx={{
+                position: "absolute",
+                bottom: 12,
+                right: 12,
                 textTransform: "none",
                 fontWeight: 600,
                 borderColor: color,
                 color: color,
                 "&:hover": {
                   borderColor: color,
-                  bgcolor: color + "11",
+                  backgroundColor: `${color}11`,
                 },
               }}
             >
               Ver mais
             </Button>
-          </Box>
-        )}
+          )}
+        </CardContent>
       </Card>
 
-      {/* OVERLAY */}
+      {/* MODAL / OVERLAY */}
       <Modal open={open} onClose={() => setOpen(false)}>
         <Box
           sx={{
@@ -81,42 +81,22 @@ const KpiCard = ({ title, value, icon, color, subtitle, modalContent }) => {
             transform: "translate(-50%, -50%)",
             bgcolor: "background.paper",
             borderRadius: 3,
-            p: 3,
-            width: { xs: "95%", md: 1000 },
-            maxHeight: "85vh",
-            overflow: "hidden",
-            display: "flex",
-            flexDirection: "column",
+            p: { xs: 2, sm: 3 },
+            width: { xs: "94%", md: 760 },
+            maxWidth: "95vw",
+            maxHeight: "80vh",
+            overflow: "auto",
           }}
         >
-          {/* HEADER DO OVERLAY */}
-          <Box
-            display="flex"
-            justifyContent="space-between"
-            alignItems="center"
-            mb={2}
-          >
-            <Typography variant="h6" fontWeight="bold">
-              {title}
-            </Typography>
+          <Typography variant="h6" fontWeight="bold" mb={2}>
+            {title}
+          </Typography>
 
-            <Chip
-              label={`${value} itens`}
-              sx={{
-                bgcolor: color + "22",
-                color: color,
-                fontWeight: 600,
-              }}
-            />
-          </Box>
+          <Divider sx={{ mb: 2 }} />
 
-          {/* CONTEÚDO (LISTA DIRETA) */}
-          <Box flexGrow={1} overflow="auto">
-            {modalContent}
-          </Box>
+          {modalContent}
 
-          {/* AÇÕES */}
-          <Box textAlign="right" mt={2}>
+          <Box textAlign="center" mt={3}>
             <Button variant="outlined" onClick={() => setOpen(false)}>
               Fechar
             </Button>

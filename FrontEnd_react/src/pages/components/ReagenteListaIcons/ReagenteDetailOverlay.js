@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Modal, Box, Typography, IconButton, TextField, Button } from '@mui/material';
 import { FaTimes } from 'react-icons/fa';
 import jsPDF from 'jspdf';
+import { formatarData } from '../../../utils/formatarData';
 
 const ReagenteDetailOverlay = ({ open, onClose, reagente }) => {
     const [quantidadeEtiquetas, setQuantidadeEtiquetas] = useState(1);
@@ -21,7 +22,7 @@ const ReagenteDetailOverlay = ({ open, onClose, reagente }) => {
             doc.text(`Nome: ${reagente.nome}`, x + 5, y + 10);
             doc.text(`Marca: ${reagente.marca || 'N/A'}`, x + 5, y + 20);
             doc.text(`Lote: ${reagente.lote}`, x + 5, y + 30);
-            doc.text(`Validade: ${reagente.dataValidade}`, x + 5, y + 40);
+            doc.text(`Validade: ${formatarData(reagente.dataValidade)}`, x + 5, y + 40);
             doc.text(`Controlado: ${reagente.controlado ? 'Sim' : 'Não'}`, x + 5, y + 50);
             if (reagente.controlado && reagente.numeroControlado) {
                 doc.text(`Nº Controlado: ${reagente.numeroControlado}`, x + 5, y + 60);
@@ -73,7 +74,7 @@ const ReagenteDetailOverlay = ({ open, onClose, reagente }) => {
                 <Typography variant="body1"><strong>Nome:</strong> {reagente.nome}</Typography>
                 <Typography variant="body1"><strong>Marca:</strong> {reagente.marca || 'N/A'}</Typography>
                 <Typography variant="body1"><strong>Lote:</strong> {reagente.lote}</Typography>
-                <Typography variant="body1"><strong>Data de Validade:</strong> {reagente.dataValidade}</Typography>
+                <Typography variant="body1"><strong>Data de Validade:</strong> {formatarData(reagente.dataValidade)}</Typography>
                 <Typography variant="body1"><strong>Controlado:</strong> {reagente.controlado ? 'Sim' : 'Não'}</Typography>
                 {reagente.controlado && reagente.numeroControlado && (
                     <Typography variant="body1"><strong>Nº Controlado:</strong> {reagente.numeroControlado}</Typography>

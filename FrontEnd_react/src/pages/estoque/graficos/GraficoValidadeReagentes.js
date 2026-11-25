@@ -1,18 +1,40 @@
 import React, { useEffect, useState } from 'react';
 import { PieChart, Pie, Cell, Tooltip, Legend } from 'recharts';
-import { Paper, Typography } from '@mui/material';
 import { getGraficoValidade } from '../../../services/reagenteService';
 
 const COLORS = ['#FF6B6B', '#FFD93D', '#4CAF50'];
+
+const RADIAN = Math.PI / 180;
+
+// Só desenha o rótulo de fatias com valor > 0 (evita "0" flutuante de fatias vazias)
+const renderValueLabel = ({ cx, cy, midAngle, outerRadius, value, index }) => {
+  if (!value) return null;
+
+  const radius = outerRadius + 18;
+  const x = cx + radius * Math.cos(-midAngle * RADIAN);
+  const y = cy + radius * Math.sin(-midAngle * RADIAN);
+
+  return (
+    <text
+      x={x}
+      y={y}
+      fill={COLORS[index % COLORS.length]}
+      textAnchor={x > cx ? 'start' : 'end'}
+      dominantBaseline="central"
+      fontSize={13}
+      fontWeight={600}
+    >
+      {value}
+    </text>
+  );
+};
 
 const GraficoValidadeReagentes = () => {
   const [dados, setDados] = useState([]);
 
   const fetchGraficoValidade = async () => {
     try {
-      console.log('🔄 Iniciando requisição para /reagente/grafico-validade...');
       const data = await getGraficoValidade(); 
-      console.log('📦 Dados recebidos do backend:', data);
 
       const { vencidos, vencemEm15Dias, vencemEntre15e30Dias } = data;
 
@@ -22,7 +44,6 @@ const GraficoValidadeReagentes = () => {
         { name: 'No Prazo (16 a 30 dias)', value: vencemEntre15e30Dias },
       ];
 
-      console.log('📊 Dados formatados para o gráfico:', dadosFormatados);
       setDados(dadosFormatados);
     } catch (error) {
       console.error('🚨 Erro ao buscar dados do gráfico:', error);
@@ -34,29 +55,24 @@ const GraficoValidadeReagentes = () => {
   }, []);
 
   return (
-    <Paper elevation={3} sx={{ padding: 2, borderRadius: 2 }}>
-      <Typography variant="h6" gutterBottom>
-        Validade dos Reagentes
-      </Typography>
-      <PieChart width={400} height={300}>
-        <Pie
-          data={dados}
-          dataKey="value"
-          nameKey="name"
-          cx="50%"
-          cy="50%"
-          outerRadius={100}
-          fill="#8884d8"
-          label
-        >
-          {dados.map((entry, index) => (
-            <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-          ))}
-        </Pie>
-        <Tooltip />
-        <Legend />
-      </PieChart>
-    </Paper>
+    <PieChart width={400} height={320}>
+      <Pie
+        data={dados}
+        dataKey="value"
+        nameKey="name"
+        cx="50%"
+        cy="50%"
+        outerRadius={100}
+        fill="#8884d8"
+        label={renderValueLabel}
+      >
+        {dados.map((entry, index) => (
+          <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+        ))}
+      </Pie>
+      <Tooltip />
+      <Legend />
+    </PieChart>
   );
 };
 

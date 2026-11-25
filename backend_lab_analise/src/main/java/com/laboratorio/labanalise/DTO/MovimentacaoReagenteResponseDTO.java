@@ -1,7 +1,7 @@
 package com.laboratorio.labanalise.DTO;
 
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import com.laboratorio.labanalise.model.enums.TipoMovimentacao;
 
@@ -13,8 +13,10 @@ public class MovimentacaoReagenteResponseDTO {
 
     private TipoMovimentacao tipoMovimentacao;
     private Double quantidadeAlterada;
-    private LocalDate dataMovimentacao;
+    private String unidadeReagente;
+    private LocalDateTime dataMovimentacao;
     private String motivo;
+    private String registradoPor;
 
     public Long getId() {
         return id;
@@ -57,12 +59,20 @@ public class MovimentacaoReagenteResponseDTO {
     }
 
 
-    public LocalDate getDataMovimentacao() {
+    public LocalDateTime getDataMovimentacao() {
         return dataMovimentacao;
     }
 
-    public void setDataMovimentacao(LocalDate dataMovimentacao) {
+    public void setDataMovimentacao(LocalDateTime dataMovimentacao) {
         this.dataMovimentacao = dataMovimentacao;
+    }
+
+    public String getUnidadeReagente() {
+        return unidadeReagente;
+    }
+
+    public void setUnidadeReagente(String unidadeReagente) {
+        this.unidadeReagente = unidadeReagente;
     }
 
     public String getMotivo() {
@@ -73,8 +83,13 @@ public class MovimentacaoReagenteResponseDTO {
         this.motivo = motivo;
     }
 
+    public String getRegistradoPor() {
+        return registradoPor;
+    }
 
-
+    public void setRegistradoPor(String registradoPor) {
+        this.registradoPor = registradoPor;
+    }
 
 
 }

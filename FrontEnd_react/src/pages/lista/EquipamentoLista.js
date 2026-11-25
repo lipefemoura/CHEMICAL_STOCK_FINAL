@@ -1,13 +1,13 @@
 import { FaEye, FaEdit, FaTrashAlt } from "react-icons/fa";
 import React, { useEffect, useState } from "react";
-import MenuIcon from "@mui/icons-material/Menu";
 import { useNavigate } from "react-router-dom";
-import SideBar from "../components/SideBar";
+import PageLayout from "../components/PageLayout";
 import { tabelaEstilo } from "../../styles/tabelaEstilo.js";
 import {
   getEquipamentos,
   deletarEquipamento,
 } from "../../services/EquipamentoService.js";
+import { useAuth } from "../../context/AuthContext";
 
 import {
   Table,
@@ -18,8 +18,6 @@ import {
   TableRow,
   Button,
   Box,
-  AppBar,
-  Toolbar,
   IconButton,
   Typography,
   Paper,
@@ -27,13 +25,11 @@ import {
 
 const EquipamentoLista = () => {
   const [equipamentos, setEquipamentos] = useState([]);
-  const [drawerOpen, setDrawerOpen] = useState(false);
   const [selectedEquipamento, setSelectedEquipamento] = useState(null);
 
   const navigate = useNavigate();
-  const toggleDrawer = () => setDrawerOpen((prev) => !prev);
 
-  const role = localStorage.getItem("role");
+  const { role } = useAuth();
 
   const fetchEquipamentos = async () => {
     try {
@@ -73,30 +69,7 @@ const EquipamentoLista = () => {
   };
 
   return (
-    <Box sx={{ display: "flex" }}>
-      <AppBar
-        position="fixed"
-        sx={{ bgcolor: "#4CAF50", zIndex: (theme) => theme.zIndex.drawer + 1 }}
-      >
-        <Toolbar>
-          <IconButton edge="start" color="inherit" onClick={toggleDrawer}>
-            <MenuIcon />
-          </IconButton>
-          <Typography
-            variant="h6"
-            noWrap
-            sx={{ flexGrow: 1, textAlign: "left" }}
-          >
-            Lista de Equipamentos
-          </Typography>
-        </Toolbar>
-      </AppBar>
-
-      <SideBar drawerOpen={drawerOpen} toggleDrawer={toggleDrawer} />
-
-      <Box component="main" sx={{ flexGrow: 1, p: 3, mt: 4 }}>
-        <Toolbar />
-
+    <PageLayout title="Lista de Equipamentos">
         <Box textAlign="center" mt={2} mb={2}>
           <Typography variant="h4" fontWeight="bold">
             Lista de Equipamentos
@@ -225,8 +198,7 @@ const EquipamentoLista = () => {
             </Table>
           </TableContainer>
         </Box>
-      </Box>
-    </Box>
+    </PageLayout>
   );
 };
 

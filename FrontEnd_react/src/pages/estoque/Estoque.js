@@ -1,9 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  AppBar,
-  Toolbar,
-  IconButton,
   Typography,
   Box,
   Grid,
@@ -11,11 +8,8 @@ import {
   Card,
   CardContent,
   Chip,
-  Modal,
-  Divider,
 } from "@mui/material";
 
-import MenuIcon from "@mui/icons-material/Menu";
 import Inventory2Icon from "@mui/icons-material/Inventory2";
 import WarningIcon from "@mui/icons-material/Warning";
 import SecurityIcon from "@mui/icons-material/Security";
@@ -23,7 +17,8 @@ import ScheduleIcon from "@mui/icons-material/Schedule";
 
 import { FaPlus } from "react-icons/fa";
 
-import SideBar from "../components/SideBar";
+import PageLayout from "../components/PageLayout";
+import KpiCard from "./components/KpiCard";
 import GraficoTiposReagente from "./graficos/GraficoTiposReagente";
 import GraficoValidadeReagentes from "./graficos/GraficoValidadeReagentes";
 import TabelaListaReagentes from "./tabelas/TabelaListaReagentes";
@@ -39,104 +34,6 @@ import {
 import {
   getTotalFrascos
 } from "../../services/frascoReagenteService";
-
-
-/* ======================================================
-   KPI CARD COM MODAL (OVERLAY)
-====================================================== */
-const KpiCard = ({ title, value, icon, color, subtitle, modalContent }) => {
-  const [open, setOpen] = useState(false);
-
-  return (
-    <>
-      <Card
-        sx={{
-          height: "100%",
-          borderLeft: `6px solid ${color}`,
-          position: "relative",
-        }}
-      >
-        <CardContent>
-          <Box display="flex" justifyContent="space-between">
-            <Box>
-              <Typography variant="subtitle2" color="text.secondary">
-                {title}
-              </Typography>
-
-              <Typography variant="h4" fontWeight="bold">
-                {value}
-              </Typography>
-
-              {subtitle && (
-                <Typography variant="caption" color="text.secondary">
-                  {subtitle}
-                </Typography>
-              )}
-            </Box>
-
-            <Box sx={{ color }}>{icon}</Box>
-          </Box>
-
-          {/* BOTÃO VER MAIS */}
-          {modalContent && (
-            <Button
-              size="small"
-              variant="outlined"
-              onClick={() => setOpen(true)}
-              sx={{
-                position: "absolute",
-                bottom: 12,
-                right: 12,
-                textTransform: "none",
-                fontWeight: 600,
-                borderColor: color,
-                color: color,
-                "&:hover": {
-                  borderColor: color,
-                  backgroundColor: `${color}11`,
-                },
-              }}
-            >
-              Ver mais
-            </Button>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* MODAL / OVERLAY */}
-      <Modal open={open} onClose={() => setOpen(false)}>
-        <Box
-          sx={{
-            position: "absolute",
-            top: "50%",
-            left: "50%",
-            transform: "translate(-50%, -50%)",
-            bgcolor: "background.paper",
-            borderRadius: 3,
-            p: 4,
-            width: { xs: "90%", md: 700 },
-            maxHeight: "80vh",
-            overflow: "auto",
-          }}
-        >
-          <Typography variant="h6" fontWeight="bold" mb={2}>
-            {title}
-          </Typography>
-
-          <Divider sx={{ mb: 2 }} />
-
-          {modalContent}
-
-          <Box textAlign="center" mt={3}>
-            <Button variant="outlined" onClick={() => setOpen(false)}>
-              Fechar
-            </Button>
-          </Box>
-        </Box>
-      </Modal>
-    </>
-  );
-};
 
 /* ======================================================
    HEADER
@@ -179,7 +76,6 @@ const EstoqueHeader = () => (
    MAIN
 ====================================================== */
 export default function EstoqueReagentes() {
-  const [drawerOpen, setDrawerOpen] = useState(false);
   const [reagentes, setReagentes] = useState([]);
 
   const [kpis, setKpis] = useState({
@@ -188,8 +84,6 @@ export default function EstoqueReagentes() {
     proximos: 0,
     controlados: 0,
   });
-
-  const toggleDrawer = () => setDrawerOpen((prev) => !prev);
 
   useEffect(() => {
     carregarDados();
@@ -225,22 +119,10 @@ const carregarDados = async () => {
   }
 };
   return (
-    <>
-      {/* APP BAR */}
-      <AppBar position="fixed" sx={{ bgcolor: "#4CAF50" }}>
-        <Toolbar>
-          <IconButton edge="start" color="inherit" onClick={toggleDrawer}>
-            <MenuIcon />
-          </IconButton>
-          <Typography variant="h6">Estoque de Reagentes</Typography>
-        </Toolbar>
-      </AppBar>
-
-      {/* SIDEBAR */}
-      <SideBar drawerOpen={drawerOpen} toggleDrawer={toggleDrawer} />
-
-      {/* CONTEÚDO */}
-      <Box sx={{ p: 3, pt: 10, bgcolor: "#f5f5f5", minHeight: "100vh" }}>
+    <PageLayout
+      title="Estoque de Reagentes"
+      contentSx={{ bgcolor: "#f5f5f5", minHeight: "100vh" }}
+    >
         <EstoqueHeader />
 
         {/* KPIs */}
@@ -267,7 +149,7 @@ const carregarDados = async () => {
               modalContent={
                 <TabelaListaReagentes
                   reagentes={reagentes.filter(
-                    (r) => new Date(r.validade) < new Date(),
+                    (r) => new Date(r.dataValidade) < new Date(),
                   )}
                 />
               }
@@ -284,7 +166,7 @@ const carregarDados = async () => {
               modalContent={
                 <TabelaListaReagentes
                   reagentes={reagentes.filter((r) => {
-                    const d = new Date(r.validade);
+                    const d = new Date(r.dataValidade);
                     const diff = (d - new Date()) / (1000 * 60 * 60 * 24);
                     return diff > 0 && diff <= 30;
                   })}
@@ -367,7 +249,6 @@ const carregarDados = async () => {
             <TabelaListaReagentes reagentes={reagentes} />
           </CardContent>
         </Card>
-      </Box>
-    </>
+    </PageLayout>
   );
 }

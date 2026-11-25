@@ -26,31 +26,22 @@ export async function getInventarioEquipamentos(
   );
 }
 
-// Buscar resíduos no inventário (paginado + ordenado)
-export async function getInventarioResiduos(
-  page = 0,
-  size = 10,
-  sort = "nome",
-  direction = "asc",
-) {
-  return apiGet(
-    `${BASE_ENDPOINT}/residuos?page=${page}&size=${size}&sort=${sort}&direction=${direction}`,
-  );
-}
-
-// Buscar frascos no inventário (paginado + ordenado)
-export async function getInventarioFrascos(
-  page = 0,
-  size = 10,
-  sort = "nome",
-  direction = "asc",
-) {
-  return apiGet(
-    `${BASE_ENDPOINT}/frascos?page=${page}&size=${size}&sort=${sort}&direction=${direction}`,
-  );
-}
-
 // Buscar resumo para KPI cards
 export async function getInventarioResumo() {
   return apiGet("/inventario/resumo");
+}
+
+// Buscar só os reagentes com estoque baixo (card de reposição da Home)
+export async function getReagentesEstoqueBaixo() {
+  return apiGet("/inventario/reagentes/estoque-baixo");
+}
+
+// Distribuição mensal de cadastro/vencimento de reagentes (gráfico de Tendências da Home)
+export async function getTendenciasReagentes() {
+  return apiGet("/inventario/tendencias");
+}
+
+// Buscar painel de conferências de estoque (acurácia, divergências, ranking)
+export async function getDashboardConferencias() {
+  return apiGet("/inventario/conferencias/resumo");
 }

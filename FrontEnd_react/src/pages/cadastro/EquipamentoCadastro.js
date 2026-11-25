@@ -1,18 +1,15 @@
 import React, { useState } from "react";
 import {
-  Box, AppBar, Toolbar, IconButton, Typography, Button,
+  Box, Typography, Button,
   TextField, MenuItem
 } from "@mui/material";
-import MenuIcon from "@mui/icons-material/Menu";
-import SideBar from "../components/SideBar";
+import PageLayout from "../components/PageLayout";
 import FeedbackDialog from "../components/FeedbackDialog";
 import { useNavigate } from "react-router-dom";
 
 import { criarEquipamento} from "../../services/EquipamentoService"
 
 function EquipamentoCadastro({ onSuccess }) {
-  const [drawerOpen, setDrawerOpen] = useState(true);
-  const toggleDrawer = () => setDrawerOpen((prev) => !prev);
   const navigate = useNavigate();
 
   // Campos do formulário
@@ -20,7 +17,9 @@ function EquipamentoCadastro({ onSuccess }) {
   const [fabricante, setFabricante] = useState("");
   const [modelo, setModelo] = useState("");
   const [numeroSerie, setNumeroSerie] = useState("");
+  const [numeroPatrimonio, setNumeroPatrimonio] = useState("");
   const [descricao, setDescricao] = useState("");
+  const [localizacao, setLocalizacao] = useState("");
   const [status, setStatus] = useState("");
 
   // Feedback
@@ -35,7 +34,9 @@ function EquipamentoCadastro({ onSuccess }) {
       fabricante,
       modelo,
       numeroSerie,
+      numeroPatrimonio,
       descricao,
+      localizacao,
       status
     };
 
@@ -56,31 +57,7 @@ function EquipamentoCadastro({ onSuccess }) {
   const handleDialogClose = () => setDialogOpen(false);
 
   return (
-    <Box sx={{ display: "flex" }}>
-      {/* Barra superior */}
-      <AppBar
-        position="fixed"
-        sx={{
-          bgcolor: "#4CAF50",
-          zIndex: (theme) => theme.zIndex.drawer + 1,
-        }}
-      >
-        <Toolbar>
-          <IconButton edge="start" color="inherit" onClick={toggleDrawer}>
-            <MenuIcon />
-          </IconButton>
-          <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
-            Cadastro de Equipamentos
-          </Typography>
-        </Toolbar>
-      </AppBar>
-
-      {/* Sidebar */}
-      <SideBar drawerOpen={drawerOpen} toggleDrawer={toggleDrawer} />
-
-      {/* Conteúdo principal */}
-      <Box component="main" sx={{ flexGrow: 1, p: 3, mt: 4, ml: -15 }}>
-        <Toolbar />
+    <PageLayout title="Cadastro de Equipamentos">
         <Box
           sx={{
             backgroundColor: "white",
@@ -130,10 +107,21 @@ function EquipamentoCadastro({ onSuccess }) {
                 />
                 <TextField
                   label="Número de Série"
-                  required
                   margin="normal"
                   value={numeroSerie}
                   onChange={(e) => setNumeroSerie(e.target.value)}
+                  sx={{ flex: 1 }}
+                />
+              </Box>
+
+              {/* Número de Patrimônio */}
+              <Box display="flex" gap={2}>
+                <TextField
+                  label="Número de Patrimônio"
+                  helperText="Tombamento do setor de patrimônio, se já houver"
+                  margin="normal"
+                  value={numeroPatrimonio}
+                  onChange={(e) => setNumeroPatrimonio(e.target.value)}
                   sx={{ flex: 1 }}
                 />
               </Box>
@@ -151,6 +139,15 @@ function EquipamentoCadastro({ onSuccess }) {
                 <MenuItem value="INATIVO">Inativo</MenuItem>
                 <MenuItem value="EM_MANUTENCAO">Em manutenção</MenuItem>
               </TextField>
+
+              {/* Localização */}
+              <TextField
+                label="Localização"
+                helperText="Ex: Armário 2, Prateleira B"
+                margin="normal"
+                value={localizacao}
+                onChange={(e) => setLocalizacao(e.target.value)}
+              />
 
               {/* Descrição */}
               <TextField
@@ -176,8 +173,7 @@ function EquipamentoCadastro({ onSuccess }) {
             message={dialogMessage}
           />
         </Box>
-      </Box>
-    </Box>
+    </PageLayout>
   );
 }
 

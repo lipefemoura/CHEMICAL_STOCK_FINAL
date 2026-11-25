@@ -35,6 +35,9 @@ public class MovimentacaoReagente {
 
     private String motivo;
 
+    @Column(length = 50)
+    private String registradoPor;
+
     @ManyToOne
     @JoinColumn(name = "reagente_id", nullable = false)
     private Reagente reagente;
@@ -42,6 +45,13 @@ public class MovimentacaoReagente {
     @ManyToOne
     @JoinColumn(name = "frasco_id")
     private FrascoReagente frasco;
+
+    // Preenchido apenas quando a movimentação é resultado de uma
+    // conferência de estoque (tipo AJUSTE) — liga o ajuste ao evento que o
+    // originou, permitindo navegar de "conferência" para "frasco afetado".
+    @ManyToOne
+    @JoinColumn(name = "conferencia_id")
+    private ConferenciaEstoque conferencia;
 
     // =========================
     // CONSTRUTORES
@@ -102,5 +112,21 @@ public class MovimentacaoReagente {
 
     public void setDataMovimentacao(LocalDateTime dataMovimentacao) {
         this.dataMovimentacao = dataMovimentacao;
+    }
+
+    public String getRegistradoPor() {
+        return registradoPor;
+    }
+
+    public void setRegistradoPor(String registradoPor) {
+        this.registradoPor = registradoPor;
+    }
+
+    public ConferenciaEstoque getConferencia() {
+        return conferencia;
+    }
+
+    public void setConferencia(ConferenciaEstoque conferencia) {
+        this.conferencia = conferencia;
     }
 }

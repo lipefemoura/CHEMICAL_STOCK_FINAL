@@ -1,9 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
   Box,
-  AppBar,
-  Toolbar,
-  IconButton,
   Typography,
   Button,
   TextField,
@@ -16,29 +13,32 @@ import {
   DialogContent,
   DialogActions,
   Modal,
-  Grid
+  Grid,
+  Alert,
+  MenuItem,
+  Select,
+  InputLabel,
+  FormControl
 } from '@mui/material';
-import MenuIcon from '@mui/icons-material/Menu';
-import SideBar from '../components/SideBar.js';
+import PageLayout from '../components/PageLayout.js';
 import { useNavigate } from 'react-router-dom';
-import FeedbackDialog from '../components/FeedbackDialog'; 
+import FeedbackDialog from '../components/FeedbackDialog';
 import ReporEstoqueModal from '../components/ReposicaoReagentOverlay.js'
 
 // Importando o service
-import { 
-  salvarReagente, 
-  getTiposReagentes, 
-  getUnidadesReagentes 
+import {
+  salvarReagente,
+  getTiposReagentes,
+  getUnidadesReagentes,
+  verificarIncompatibilidade
 } from '../../services/reagenteService.js'
 
-function ReagenteCadastro({ open, handleClose }) {
-  const [drawerOpen, setDrawerOpen] = useState(true);
-  const toggleDrawer = () => setDrawerOpen((prev) => !prev);
+function ReagenteCadastro({ onSuccess, embedded }) {
   const navigate = useNavigate();
   const [dialogMessage, setDialogMessage] = useState('');
   const [dialogOpen, setDialogOpen] = useState(false);
 
-  const [isEscolhaAcaoOpen, setIsEscolhaAcaoOpen] = useState(true); 
+  const [isEscolhaAcaoOpen, setIsEscolhaAcaoOpen] = useState(!embedded);
   const [isReporEstoqueOpen, setIsReporEstoqueOpen] = useState(false);
 
   const [nome, setNome] = useState('');
@@ -53,6 +53,27 @@ function ReagenteCadastro({ open, handleClose }) {
   const [unidadesReagentes, setUnidadesReagentes] = useState([]);
   const [quantidadeDeFrascos, setQuantidadeDeFrascos] = useState('');
   const [quantidadePorFrasco, setQuantidadePorFrasco] = useState('');
+  const [localizacao, setLocalizacao] = useState('');
+  const [quantidadeMinima, setQuantidadeMinima] = useState('');
+  const [unidadeQuantidadeMinima, setUnidadeQuantidadeMinima] = useState('FRASCOS');
+  const [avisosIncompatibilidade, setAvisosIncompatibilidade] = useState([]);
+
+  // Verifica incompatibilidade química assim que localização e tipo estiverem definidos
+  useEffect(() => {
+    const verificar = async () => {
+      if (!localizacao || !selectedTipoReagente) {
+        setAvisosIncompatibilidade([]);
+        return;
+      }
+      try {
+        const avisos = await verificarIncompatibilidade(localizacao, selectedTipoReagente);
+        setAvisosIncompatibilidade(avisos || []);
+      } catch (error) {
+        console.error('Erro ao verificar incompatibilidade:', error);
+      }
+    };
+    verificar();
+  }, [localizacao, selectedTipoReagente]);
 
   useEffect(() => {
     const fetchEnums = async () => {
@@ -81,24 +102,26 @@ function ReagenteCadastro({ open, handleClose }) {
       tipo: selectedTipoReagente,
       unidadeReagente: selectedUnidade,
       quantidadeDeFrascos: Number(quantidadeDeFrascos),
-      quantidadePorFrasco: Number(quantidadePorFrasco)
+      quantidadePorFrasco: Number(quantidadePorFrasco),
+      localizacao,
+      quantidadeMinima: quantidadeMinima === '' ? null : Number(quantidadeMinima),
+      unidadeQuantidadeMinima: quantidadeMinima === '' ? null : unidadeQuantidadeMinima
     };
 
     try {
       await salvarReagente(data);
       setDialogMessage('Reagente salvo com sucesso!');
+      setDialogOpen(true);
+      if (onSuccess) onSuccess();
+      else setTimeout(() => navigate('/listaReagentesCompleta'), 1500);
     } catch (error) {
       console.error('Erro ao salvar reagente:', error);
       setDialogMessage('Erro ao salvar reagente');
+      setDialogOpen(true);
     }
-
-    setDialogOpen(true);
   };
 
-  const handleDialogClose = () => {
-    setDialogOpen(false);
-    navigate('/listaReagentesCompleta');
-  };
+  const handleDialogClose = () => setDialogOpen(false);
 
   return (
     <>
@@ -106,13 +129,16 @@ function ReagenteCadastro({ open, handleClose }) {
       <Modal open={isEscolhaAcaoOpen} onClose={() => setIsEscolhaAcaoOpen(false)}>
         <Box
           sx={{
+            position: "absolute",
+            top: "50%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
             backgroundColor: "white",
             padding: "30px",
             borderRadius: "8px",
             boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)",
             maxWidth: "400px",
-            margin: "auto",
-            marginTop: "100px",
+            width: "90%",
             textAlign: "center",
           }}
         >
@@ -143,22 +169,7 @@ function ReagenteCadastro({ open, handleClose }) {
         </Box>
       </Modal>
 
-      <Box sx={{ display: 'flex' }}>
-        <AppBar position="fixed" sx={{ bgcolor: '#4CAF50', zIndex: (theme) => theme.zIndex.drawer + 1 }}>
-          <Toolbar>
-            <IconButton edge="start" color="inherit" onClick={toggleDrawer}>
-              <MenuIcon />
-            </IconButton>
-            <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
-              Cadastro de Reagentes
-            </Typography>
-          </Toolbar>
-        </AppBar>
-
-        <SideBar drawerOpen={drawerOpen} toggleDrawer={toggleDrawer} />
-
-        <Box component="main" sx={{ flexGrow: 1, p: 3, mt: 4 }}>
-          <Toolbar />
+      <PageLayout title="Cadastro de Reagentes" embedded={embedded}>
           <Box
             sx={{
               backgroundColor: 'white',
@@ -239,6 +250,49 @@ function ReagenteCadastro({ open, handleClose }) {
                   />
                 </Grid>
 
+                {/* Localização */}
+                <Grid item xs={12}>
+                  <TextField
+                    fullWidth
+                    label="Localização (ex: Armário 2, Prateleira B)"
+                    value={localizacao}
+                    onChange={(e) => setLocalizacao(e.target.value)}
+                  />
+                </Grid>
+                {/* Estoque mínimo */}
+                <Grid item xs={12} sm={7}>
+                  <TextField
+                    fullWidth
+                    label="Quantidade mínima em estoque (opcional)"
+                    type="number"
+                    value={quantidadeMinima}
+                    onChange={(e) => setQuantidadeMinima(e.target.value)}
+                    helperText="Quando o estoque cair para esse valor ou abaixo, o reagente aparece como estoque baixo no inventário."
+                  />
+                </Grid>
+                <Grid item xs={12} sm={5}>
+                  <FormControl fullWidth disabled={quantidadeMinima === ''}>
+                    <InputLabel>Medido em</InputLabel>
+                    <Select
+                      value={unidadeQuantidadeMinima}
+                      label="Medido em"
+                      onChange={(e) => setUnidadeQuantidadeMinima(e.target.value)}
+                    >
+                      <MenuItem value="FRASCOS">Frascos</MenuItem>
+                      <MenuItem value="VOLUME">Volume total ({selectedUnidade || 'unidade do reagente'})</MenuItem>
+                    </Select>
+                  </FormControl>
+                </Grid>
+
+                {avisosIncompatibilidade.length > 0 && (
+                  <Grid item xs={12}>
+                    <Alert severity="warning">
+                      Já há reagente(s) quimicamente incompatível(is) nesta localização: {avisosIncompatibilidade.join(', ')}.
+                      Verifique antes de armazenar juntos.
+                    </Alert>
+                  </Grid>
+                )}
+
                 {/* Controlado */}
                 <Grid item xs={12}>
                   <Typography variant="h6">Reagente Controlado</Typography>
@@ -269,8 +323,7 @@ function ReagenteCadastro({ open, handleClose }) {
             <FeedbackDialog open={dialogOpen} message={dialogMessage} onClose={handleDialogClose} />
 
           </Box>
-        </Box>
-      </Box>
+      </PageLayout>
     </>
   );
 }

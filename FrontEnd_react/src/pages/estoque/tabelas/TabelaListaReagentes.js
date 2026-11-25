@@ -11,9 +11,11 @@ import {
 import { FaEye, FaEdit, FaTrashAlt } from "react-icons/fa";
 import SearchIcon from "@mui/icons-material/Search";
 import FilterListIcon from "@mui/icons-material/FilterList";
-import ReagenteDetailOverlay from "../../components/ReagenteListaIcons/ReagenteDetailOverlay";
-import ReagenteEditOverlay from "../../components/ReagenteListaIcons/ReagenteEditOverlay";
-import ReagenteExcluirOverlay from "../../components/ReagenteListaIcons/ReagenteExcluirOverlay";
+import ReagenteDetailOverlay from "../../components/reagenteListaIcons/ReagenteDetailOverlay";
+import ReagenteEditOverlay from "../../components/reagenteListaIcons/ReagenteEditOverlay";
+import ReagenteExcluirOverlay from "../../components/reagenteListaIcons/ReagenteExcluirOverlay";
+import { deletarReagente } from "../../../services/reagenteService";
+import { formatarData } from "../../../utils/formatarData";
 
 const TabelaListaReagentes = ({ reagentes, onSave }) => {
   const [selectedReagente, setSelectedReagente] = useState(null);
@@ -25,11 +27,7 @@ const TabelaListaReagentes = ({ reagentes, onSave }) => {
   const [filtroTipo, setFiltroTipo] = useState("");
 
   const handleDeleteReagente = async (id) => {
-    const response = await fetch(`http://localhost:8080/reagente/${id}`, {
-      method: "DELETE",
-    });
-    if (response.ok) console.log("Reagente excluído com sucesso");
-    else console.error("Erro ao excluir reagente");
+    await deletarReagente(id);
     setOpenDelete(false);
     setSelectedReagente(null);
   };
@@ -174,42 +172,45 @@ const TabelaListaReagentes = ({ reagentes, onSave }) => {
                     <td style={tdStyle}>{r.nome}</td>
                     <td style={tdStyle}>{r.tipo}</td>
                     <td style={tdStyle}>{r.quantidadeDeFrascos}</td>
-                    <td style={tdStyle}>{r.dataValidade || "—"}</td>
+                    <td style={tdStyle}>{formatarData(r.dataValidade)}</td>
                     <td style={tdStyle}>{r.lote}</td>
                     <td style={tdStyle}>
                       <div
                         style={{
                           display: "flex",
                           justifyContent: "center",
-                          gap: "10px",
+                          gap: "2px",
                         }}
                       >
                         <IconButton
+                          size="small"
                           onClick={() => {
                             setSelectedReagente(r);
                             setOpenDetail(true);
                           }}
                         >
-                          <FaEye style={{ color: "#666", fontSize: "18px" }} />
+                          <FaEye style={{ color: "#666", fontSize: "15px" }} />
                         </IconButton>
                         <IconButton
+                          size="small"
                           onClick={() => {
                             setSelectedReagente(r);
                             setOpenEdit(true);
                           }}
                         >
                           <FaEdit
-                            style={{ color: "#4CAF50", fontSize: "18px" }}
+                            style={{ color: "#4CAF50", fontSize: "15px" }}
                           />
                         </IconButton>
                         <IconButton
+                          size="small"
                           onClick={() => {
                             setSelectedReagente(r);
                             setOpenDelete(true);
                           }}
                         >
                           <FaTrashAlt
-                            style={{ color: "#e74c3c", fontSize: "18px" }}
+                            style={{ color: "#e74c3c", fontSize: "15px" }}
                           />
                         </IconButton>
                       </div>
@@ -251,14 +252,17 @@ const TabelaListaReagentes = ({ reagentes, onSave }) => {
 
 const thStyle = {
   color: "#fff",
-  padding: "12px 24px",
+  padding: "10px 12px",
   textAlign: "left",
   fontWeight: "bold",
+  fontSize: "0.8rem",
+  whiteSpace: "nowrap",
 };
 
 const tdStyle = {
-  padding: "12px 24px",
+  padding: "8px 12px",
   borderBottom: "1px solid #f0f0f0",
+  fontSize: "0.82rem",
 };
 
 export default TabelaListaReagentes;

@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -48,6 +49,13 @@ public class EquipamentoController {
     @PutMapping("/{id}")
     public ResponseEntity<EquipamentoDTO> atualizarEquipamento(@PathVariable Long id, @RequestBody EquipamentoDTO dto) {
         EquipamentoDTO atualizado = equipamentoService.atualizarEquipamento(id, dto);
+        if (atualizado == null) return ResponseEntity.notFound().build();
+        return ResponseEntity.ok(atualizado);
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<EquipamentoDTO> atualizarParcialEquipamento(@PathVariable Long id, @RequestBody EquipamentoDTO dto) {
+        EquipamentoDTO atualizado = equipamentoService.atualizarParcialEquipamento(id, dto);
         if (atualizado == null) return ResponseEntity.notFound().build();
         return ResponseEntity.ok(atualizado);
     }

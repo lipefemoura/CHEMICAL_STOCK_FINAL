@@ -38,6 +38,20 @@ public class FrascoReagente {
     @Column(nullable = false)
     private LocalDate dataValidade;
 
+    // Lote e número de controle são gravados por frasco (não herdados do
+    // Reagente pai) para que uma reposição com lote novo não sobrescreva
+    // a rastreabilidade dos frascos já em estoque de reposições anteriores.
+    private String lote;
+
+    private String numeroControlado;
+
+    // Preenchido só quando um ajuste manual (quebra, derrame, extravio...)
+    // reduz este frasco especificamente — mostra na hora, sem precisar
+    // cruzar com o histórico de movimentações, por que ele está no estado
+    // em que está. Nulo em frascos nunca ajustados manualmente.
+    @Column(length = 255)
+    private String observacaoAjuste;
+
     @ManyToOne
     @JoinColumn(name = "reagente_id", nullable = false)
     private Reagente reagente;
@@ -107,5 +121,28 @@ public class FrascoReagente {
         this.quantidadeMovimentada = quantidadeMovimentada;
     }
 
+    public String getLote() {
+        return lote;
+    }
+
+    public void setLote(String lote) {
+        this.lote = lote;
+    }
+
+    public String getNumeroControlado() {
+        return numeroControlado;
+    }
+
+    public void setNumeroControlado(String numeroControlado) {
+        this.numeroControlado = numeroControlado;
+    }
+
+    public String getObservacaoAjuste() {
+        return observacaoAjuste;
+    }
+
+    public void setObservacaoAjuste(String observacaoAjuste) {
+        this.observacaoAjuste = observacaoAjuste;
+    }
 
 }

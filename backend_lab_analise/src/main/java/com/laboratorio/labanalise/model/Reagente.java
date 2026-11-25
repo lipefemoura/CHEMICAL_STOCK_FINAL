@@ -11,6 +11,7 @@ import org.springframework.data.annotation.LastModifiedBy;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+import com.laboratorio.labanalise.model.enums.TipoQuantidadeMinima;
 import com.laboratorio.labanalise.model.enums.TipoReagente;
 import com.laboratorio.labanalise.model.enums.UnidadeReagente;
 
@@ -79,6 +80,28 @@ public class Reagente implements Serializable {
 
     @Column(nullable = false)
     private Double quantidadePorFrasco;
+
+    // =========================
+    // LOCALIZAÇÃO FÍSICA
+    // =========================
+    @Column
+    private String localizacao;
+
+    // =========================
+    // CONTROLE DE REPOSIÇÃO
+    // =========================
+    // Opcional: quando definida, o sistema alerta quando o estoque real
+    // (soma dos frascos) cai para esse valor ou abaixo. Nula = sem alerta
+    // configurado para este reagente.
+    @Column
+    private Double quantidadeMinima;
+
+    // O que quantidadeMinima representa: contagem de frascos, ou volume/massa
+    // total na unidade do reagente. Nula (junto com quantidadeMinima nula) =
+    // sem alerta configurado.
+    @Enumerated(EnumType.STRING)
+    @Column
+    private TipoQuantidadeMinima unidadeQuantidadeMinima;
 
     // =========================
     // AUDITORIA
@@ -195,7 +218,31 @@ public class Reagente implements Serializable {
         this.quantidadePorFrasco = quantidadePorFrasco;
     }
 
-    
+    public String getLocalizacao() {
+        return localizacao;
+    }
+
+    public void setLocalizacao(String localizacao) {
+        this.localizacao = localizacao;
+    }
+
+    public Double getQuantidadeMinima() {
+        return quantidadeMinima;
+    }
+
+    public void setQuantidadeMinima(Double quantidadeMinima) {
+        this.quantidadeMinima = quantidadeMinima;
+    }
+
+    public TipoQuantidadeMinima getUnidadeQuantidadeMinima() {
+        return unidadeQuantidadeMinima;
+    }
+
+    public void setUnidadeQuantidadeMinima(TipoQuantidadeMinima unidadeQuantidadeMinima) {
+        this.unidadeQuantidadeMinima = unidadeQuantidadeMinima;
+    }
+
+
 
     // =========================
     // EQUALS / HASHCODE

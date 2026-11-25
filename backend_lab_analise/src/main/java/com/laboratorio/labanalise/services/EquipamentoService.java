@@ -13,12 +13,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.laboratorio.labanalise.DTO.EquipamentoDTO;
+import com.laboratorio.labanalise.exceptions.EquipamentoVinculadoException;
 import com.laboratorio.labanalise.model.Equipamento;
 import com.laboratorio.labanalise.model.MovimentacaoEquipamento;
 import com.laboratorio.labanalise.model.enums.TipoMovimentacaoEquipamento;
 import com.laboratorio.labanalise.repositories.EquipamentoRepository;
 import com.laboratorio.labanalise.repositories.MovimentacaoEquipamentoRepository;
 import com.laboratorio.labanalise.repositories.ProcedimentoRepository;
+import com.laboratorio.labanalise.repositories.ReservaLaboratorioRepository;
 
 @Service
 public class EquipamentoService {
@@ -28,6 +30,9 @@ public class EquipamentoService {
 
     @Autowired
     private MovimentacaoEquipamentoRepository movimentacaoEquipamentoRepository;
+
+    @Autowired
+    private ReservaLaboratorioRepository reservaLaboratorioRepository;
 
     public EquipamentoService(EquipamentoRepository equipamentoRepository,
                               ProcedimentoRepository procedimentoRepository) {
@@ -42,7 +47,9 @@ public class EquipamentoService {
         equipamento.setFabricante(dto.getFabricante());
         equipamento.setModelo(dto.getModelo());
         equipamento.setNumeroSerie(dto.getNumeroSerie());
+        equipamento.setNumeroPatrimonio(dto.getNumeroPatrimonio());
         equipamento.setDescricao(dto.getDescricao());
+        equipamento.setLocalizacao(dto.getLocalizacao());
         equipamento.setStatus(dto.getStatus());
 
         if (dto.getProcedimentosIds() != null) {
@@ -84,6 +91,28 @@ public class EquipamentoService {
     }
 
     public void deletarEquipamento(Long id) {
+        Equipamento equipamento = equipamentoRepository.findById(id).orElse(null);
+        if (equipamento == null) {
+            equipamentoRepository.deleteById(id);
+            return;
+        }
+
+        java.util.List<String> vinculos = new java.util.ArrayList<>();
+        long procedimentos = procedimentoRepository.countByEquipamentosId(id);
+        if (procedimentos > 0) {
+            vinculos.add(procedimentos + " procedimento(s)");
+        }
+        long reservas = reservaLaboratorioRepository.countByEquipamentoId(id);
+        if (reservas > 0) {
+            vinculos.add(reservas + " reserva(s) de laboratório");
+        }
+
+        if (!vinculos.isEmpty()) {
+            throw new EquipamentoVinculadoException(
+                    "O equipamento \"" + equipamento.getNome() + "\" não pode ser excluído porque está vinculado a "
+                            + String.join(" e ", vinculos) + ".");
+        }
+
         equipamentoRepository.deleteById(id);
     }
 
@@ -97,7 +126,9 @@ public class EquipamentoService {
         equipamento.setFabricante(dto.getFabricante());
         equipamento.setModelo(dto.getModelo());
         equipamento.setNumeroSerie(dto.getNumeroSerie());
+        equipamento.setNumeroPatrimonio(dto.getNumeroPatrimonio());
         equipamento.setDescricao(dto.getDescricao());
+        equipamento.setLocalizacao(dto.getLocalizacao());
         equipamento.setStatus(dto.getStatus());
 
         if (dto.getProcedimentosIds() != null) {
@@ -108,6 +139,24 @@ public class EquipamentoService {
                             .collect(Collectors.toSet())
             );
         }
+
+        return new EquipamentoDTO(equipamentoRepository.save(equipamento));
+    }
+
+    @Transactional
+    public EquipamentoDTO atualizarParcialEquipamento(Long id, EquipamentoDTO dto) {
+        Optional<Equipamento> opt = equipamentoRepository.findById(id);
+        if (opt.isEmpty()) return null;
+
+        Equipamento equipamento = opt.get();
+        if (dto.getNome() != null) equipamento.setNome(dto.getNome());
+        if (dto.getFabricante() != null) equipamento.setFabricante(dto.getFabricante());
+        if (dto.getModelo() != null) equipamento.setModelo(dto.getModelo());
+        if (dto.getNumeroSerie() != null) equipamento.setNumeroSerie(dto.getNumeroSerie());
+        if (dto.getNumeroPatrimonio() != null) equipamento.setNumeroPatrimonio(dto.getNumeroPatrimonio());
+        if (dto.getDescricao() != null) equipamento.setDescricao(dto.getDescricao());
+        if (dto.getLocalizacao() != null) equipamento.setLocalizacao(dto.getLocalizacao());
+        if (dto.getStatus() != null) equipamento.setStatus(dto.getStatus());
 
         return new EquipamentoDTO(equipamentoRepository.save(equipamento));
     }

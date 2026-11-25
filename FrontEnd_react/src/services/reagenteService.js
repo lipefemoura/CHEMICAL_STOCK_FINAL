@@ -1,5 +1,5 @@
 // src/services/ReagenteService.js
-import { apiGet, apiPost, apiPut, apiDelete } from "./api.js";
+import { apiGet, apiPost, apiPut, apiPatch, apiDelete } from "./api.js";
 
 const BASE_ENDPOINT = "/reagente";
 
@@ -11,6 +11,11 @@ export async function salvarReagente(reagente) {
 // 🔹 Atualizar reagente existente
 export async function atualizarReagente(id, reagente) {
   return apiPut(`${BASE_ENDPOINT}/${id}`, reagente);
+}
+
+// 🔹 Atualizar reagente parcialmente
+export async function atualizarReagenteParcial(id, dadosParciais) {
+  return apiPatch(`${BASE_ENDPOINT}/${id}`, dadosParciais);
 }
 
 // 🔹 Deletar reagente por ID
@@ -60,7 +65,7 @@ export async function getQuantidadeControlados() {
 
 // 🔹 Buscar reagente pelo nome (autocomplete ou pesquisa)
 export async function buscarReagentePorNome(nome) {
-  return apiGet(`${BASE_ENDPOINT}/buscarReagente?nome=${encodeURIComponent(nome)}`);
+  return apiGet(`${BASE_ENDPOINT}/buscar?nome=${encodeURIComponent(nome)}`);
 }
 
 // 🔹 Buscar reagentes filtrados (nome, tipo, data)
@@ -72,5 +77,28 @@ export async function buscarReagentesFiltrados(filtros) {
   if (filtros.dataInicio) params.append("dataInicio", filtros.dataInicio);
   if (filtros.dataFim) params.append("dataFim", filtros.dataFim);
 
-  return apiGet(`${BASE_ENDPOINT}/filtroReagente?${params.toString()}`);
+  return apiGet(`${BASE_ENDPOINT}/filtro?${params.toString()}`);
+}
+
+// 🔹 Verificar incompatibilidade química na localização informada
+export async function verificarIncompatibilidade(localizacao, tipo, excluirId) {
+  if (!localizacao || !tipo) return [];
+  const params = new URLSearchParams({ localizacao, tipo });
+  if (excluirId) params.append("excluirId", excluirId);
+  return apiGet(`${BASE_ENDPOINT}/verificar-incompatibilidade?${params.toString()}`);
+}
+
+// 🔹 Registrar conferência de estoque (contagem física x sistema)
+export async function registrarConferencia(id, dados) {
+  return apiPost(`${BASE_ENDPOINT}/${id}/conferencia`, dados);
+}
+
+// 🔹 Buscar motivos de ajuste de estoque (enum, para o formulário de conferência)
+export async function getMotivosAjuste() {
+  return apiGet(`${BASE_ENDPOINT}/motivos-ajuste`);
+}
+
+// 🔹 Corrigir motivo/observação de uma conferência já registrada
+export async function editarConferencia(conferenciaId, dados) {
+  return apiPatch(`${BASE_ENDPOINT}/conferencia/${conferenciaId}`, dados);
 }

@@ -39,6 +39,8 @@ public interface ReagenteRepository extends JpaRepository<Reagente, Long> {
 
     List<Reagente> findByNomeContainingIgnoreCase(String nome);
 
+    List<Reagente> findByLocalizacaoIgnoreCase(String localizacao);
+
     @Query("SELECT r FROM Reagente r WHERE "
             + "(:nome IS NULL OR LOWER(r.nome) LIKE LOWER(CONCAT('%', :nome, '%'))) AND "
             + "(:tipo IS NULL OR r.tipo = :tipo) AND "
@@ -68,4 +70,13 @@ public interface ReagenteRepository extends JpaRepository<Reagente, Long> {
 
     @Query("SELECT COUNT(r) FROM Reagente r WHERE r.controlado = true")
     long countControlados();
+
+    // Distribuição por mês do calendário (1-12), independente do ano —
+    // usada no gráfico de Tendências da Home. Nativa porque MONTH() sobre
+    // criadoEm (Instant) não é garantido em todo dialeto JPQL.
+    @Query(value = "SELECT MONTH(criado_em) AS mes, COUNT(*) AS quantidade FROM reagente GROUP BY MONTH(criado_em) ORDER BY mes", nativeQuery = true)
+    List<Object[]> contarCadastradosPorMes();
+
+    @Query(value = "SELECT MONTH(data_validade) AS mes, COUNT(*) AS quantidade FROM reagente GROUP BY MONTH(data_validade) ORDER BY mes", nativeQuery = true)
+    List<Object[]> contarVencidosPorMes();
 }

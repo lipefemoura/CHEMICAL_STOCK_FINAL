@@ -1,4 +1,4 @@
-import { apiGet, apiPost, apiPut, apiDelete } from "./api";
+import { apiGet, apiPost, apiPut, apiPatch, apiDelete } from "./api";
 
 const BASE_ENDPOINT = "/equipamentos";
 const ESTATISTICAS_ENDPOINT = "/equipamentos/estatisticas";
@@ -23,6 +23,10 @@ export async function atualizarEquipamento(id, equipamento) {
 
 export async function deletarEquipamento(id) {
   return apiDelete(`${BASE_ENDPOINT}/${id}`);
+}
+
+export async function atualizarEquipamentoParcial(id, dadosParciais) {
+  return apiPatch(`${BASE_ENDPOINT}/${id}`, dadosParciais);
 }
 
 // ================== ESTATÍSTICAS ==================

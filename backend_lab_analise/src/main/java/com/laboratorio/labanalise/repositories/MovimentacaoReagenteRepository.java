@@ -20,9 +20,13 @@ public interface MovimentacaoReagenteRepository extends JpaRepository<Movimentac
 
     List<MovimentacaoReagente> findByReagenteIdOrderByDataMovimentacaoDesc(Long reagenteId);
 
+    long countByReagenteId(Long reagenteId);
+
     // =========================
     // NOVO — contagem por período
     // =========================
     @Query("SELECT COUNT(m) FROM MovimentacaoReagente m WHERE m.dataMovimentacao >= :inicio")
     long countByDataMovimentacaoAfter(@Param("inicio") LocalDateTime inicio);
+
+    List<MovimentacaoReagente> findByConferenciaId(Long conferenciaId);
 }

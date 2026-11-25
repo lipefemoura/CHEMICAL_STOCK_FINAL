@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import {
-    Box, Modal, Typography, IconButton, TextField, Button
+    Box, Modal, Typography, IconButton, TextField, Button,
+    FormControl, InputLabel, Select, MenuItem
 } from '@mui/material';
 import { FaTimes } from 'react-icons/fa';
+import { atualizarEquipamentoParcial } from '../../../services/EquipamentoService';
 
 const EquipamentoEditOverlay = ({ open, onClose, equipamento, onSave }) => {
 
@@ -12,7 +14,9 @@ const EquipamentoEditOverlay = ({ open, onClose, equipamento, onSave }) => {
         fabricante: equipamento?.fabricante || '',
         modelo: equipamento?.modelo || '',
         numeroSerie: equipamento?.numeroSerie || '',
-        dataAquisicao: equipamento?.dataAquisicao || ''
+        numeroPatrimonio: equipamento?.numeroPatrimonio || '',
+        localizacao: equipamento?.localizacao || '',
+        status: equipamento?.status || 'ATIVO'
     });
 
     const [message, setMessage] = useState('');
@@ -26,7 +30,9 @@ const EquipamentoEditOverlay = ({ open, onClose, equipamento, onSave }) => {
                 fabricante: equipamento.fabricante || '',
                 modelo: equipamento.modelo || '',
                 numeroSerie: equipamento.numeroSerie || '',
-                dataAquisicao: equipamento.dataAquisicao || ''
+                numeroPatrimonio: equipamento.numeroPatrimonio || '',
+                localizacao: equipamento.localizacao || '',
+                status: equipamento.status || 'ATIVO'
             });
         }
     }, [equipamento]);
@@ -53,29 +59,18 @@ const EquipamentoEditOverlay = ({ open, onClose, equipamento, onSave }) => {
             if (editEquipamento.fabricante) updatedData.fabricante = editEquipamento.fabricante;
             if (editEquipamento.modelo) updatedData.modelo = editEquipamento.modelo;
             if (editEquipamento.numeroSerie) updatedData.numeroSerie = editEquipamento.numeroSerie;
-            if (editEquipamento.dataAquisicao) updatedData.dataAquisicao = editEquipamento.dataAquisicao;
+            if (editEquipamento.numeroPatrimonio) updatedData.numeroPatrimonio = editEquipamento.numeroPatrimonio;
+            if (editEquipamento.localizacao) updatedData.localizacao = editEquipamento.localizacao;
+            if (editEquipamento.status) updatedData.status = editEquipamento.status;
 
-            const response = await fetch(`http://localhost:8080/equipamento/${editEquipamento.id}`, {
-                method: 'PATCH',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(updatedData),
-            });
+            const updated = await atualizarEquipamentoParcial(editEquipamento.id, updatedData);
+            if (onSave) onSave(updated);
 
-            if (response.ok) {
-                const updated = await response.json();
-                if (onSave) onSave(updated);
-
-                setMessage("Equipamento atualizado com sucesso!");
-                setTimeout(() => setMessage(""), 2000);
-                onClose();
-            } else {
-                const errorText = await response.text();
-                setMessage("Erro ao atualizar: " + errorText);
-            }
+            setMessage("Equipamento atualizado com sucesso!");
+            setTimeout(() => setMessage(""), 2000);
+            onClose();
         } catch (error) {
-            setMessage("Erro ao enviar requisição: " + error.message);
+            setMessage("Erro ao atualizar: " + (error?.mensagem || error?.message || ''));
         }
     };
 
@@ -140,15 +135,36 @@ const EquipamentoEditOverlay = ({ open, onClose, equipamento, onSave }) => {
                 />
 
                 <TextField
-                    label="Data de Aquisição"
-                    name="dataAquisicao"
-                    type="date"
-                    value={editEquipamento.dataAquisicao}
+                    label="Número de Patrimônio"
+                    name="numeroPatrimonio"
+                    value={editEquipamento.numeroPatrimonio}
                     onChange={handleChange}
                     fullWidth
                     margin="normal"
-                    InputLabelProps={{ shrink: true }}
                 />
+
+                <TextField
+                    label="Localização"
+                    name="localizacao"
+                    value={editEquipamento.localizacao}
+                    onChange={handleChange}
+                    fullWidth
+                    margin="normal"
+                />
+
+                <FormControl fullWidth margin="normal">
+                    <InputLabel>Status</InputLabel>
+                    <Select
+                        name="status"
+                        label="Status"
+                        value={editEquipamento.status}
+                        onChange={handleChange}
+                    >
+                        <MenuItem value="ATIVO">Ativo</MenuItem>
+                        <MenuItem value="MANUTENCAO">Manutenção</MenuItem>
+                        <MenuItem value="INATIVO">Inativo</MenuItem>
+                    </Select>
+                </FormControl>
 
                 {message && (
                     <Typography color="error" mt={2}>{message}</Typography>

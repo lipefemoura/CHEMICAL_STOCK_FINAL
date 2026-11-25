@@ -1,61 +1,47 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Box,
-  AppBar,
-  Toolbar,
-  IconButton,
   Typography,
   Button,
   Grid,
   CircularProgress,
 } from "@mui/material";
-import MenuIcon from "@mui/icons-material/Menu";
 import ListAltIcon from "@mui/icons-material/ListAlt";
 import AddCircleIcon from "@mui/icons-material/AddCircle";
 import AssessmentIcon from "@mui/icons-material/Assessment";
 import EmojiNatureIcon from "@mui/icons-material/EmojiNature";
 import LocalHospitalIcon from "@mui/icons-material/LocalHospital";
 import { useNavigate, Link } from "react-router-dom";
-import SideBar from "./components/SideBar.js";
+import PageLayout from "./components/PageLayout.js";
 import Dashboard from "./components/MenuComponents/Dashboard.js";
 import AmostraCardContainer from "./components/MenuComponents/AmostraCardContainer.js";
 import CardReabastecimentoEstoque from "./components/MenuComponents/CardReabastecimentoEstoque.js";
 import ListaMovimentacoes from "./components/MenuComponents/ListaMovimentacoes.js";
 import LineChartDashboard from "./components/MenuComponents/LineChartDashboard.js";
+import { getReagentesEstoqueBaixo } from "../services/inventarioService.js";
+import { getAmostras } from "../services/amostraService.js";
 
-// Dados mock (mantidos do original)
-const amostras = [
-  {
-    dataVencimento: "2024-08-10",
-    nome: "Amostra 1",
-    diasParaVencer: 5,
-    endereco: "Laboratório A",
-  },
-  {
-    dataVencimento: "2024-08-12",
-    nome: "Amostra 2",
-    diasParaVencer: 7,
-    endereco: "Laboratório B",
-  },
-  {
-    dataVencimento: "2024-08-15",
-    nome: "Amostra 3",
-    diasParaVencer: 10,
-    endereco: "Laboratório C",
-  },
-  {
-    dataVencimento: "2024-08-18",
-    nome: "Amostra 4",
-    diasParaVencer: 13,
-    endereco: "Laboratório D",
-  },
-];
-
-const reagentes = [
-  { nome: "Ácido Sulfúrico", quantidade: 5, limite: 10 },
-  { nome: "Hidróxido de Sódio", quantidade: 3, limite: 5 },
-  { nome: "Água Destilada", quantidade: 15, limite: 10 },
-];
+// Amostras com prazo no futuro, mais próximas primeiro — status concluído
+// ou já atrasado não entra aqui (atrasado já é alerta por si só, concluído
+// não precisa mais de atenção).
+const amostrasProximasAVencer = (amostras) => {
+  const hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
+  return (amostras ?? [])
+    .filter((a) => a.status === "EM_ANDAMENTO")
+    .map((a) => {
+      const prazo = new Date(a.prazoFinalizacao + "T00:00:00");
+      const diasParaVencer = Math.round((prazo - hoje) / 86400000);
+      return {
+        dataVencimento: a.prazoFinalizacao,
+        nome: a.nome,
+        diasParaVencer,
+        endereco: a.enderecoColeta,
+      };
+    })
+    .filter((a) => a.diasParaVencer >= 0)
+    .sort((a, b) => a.diasParaVencer - b.diasParaVencer);
+};
 
 // Componente para a barra de botões
 const ButtonBar = ({ navigate }) => {
@@ -142,106 +128,96 @@ const ButtonBar = ({ navigate }) => {
   );
 };
 
+// Título de seção — só pra agrupar visualmente, sem virar mais uma caixa
+const TituloSecao = ({ children }) => (
+  <Typography
+    variant="overline"
+    sx={{ color: "text.secondary", fontWeight: 700, letterSpacing: 1, mb: 1, display: "block" }}
+  >
+    {children}
+  </Typography>
+);
+
+// Alertas que pedem ação — vem logo depois dos atalhos, antes de qualquer
+// gráfico/overview, porque é o que o usuário mais precisa notar de cara.
+const AlertasSection = ({ reagentes, amostras }) => (
+  <Box sx={{ mb: 4 }}>
+    <TituloSecao>Alertas</TituloSecao>
+    <Grid container spacing={3} alignItems="stretch">
+      <Grid item xs={12} md={6}>
+        <CardReabastecimentoEstoque reagentes={reagentes} />
+      </Grid>
+      <Grid item xs={12} md={6}>
+        <AmostraCardContainer amostras={amostras} />
+      </Grid>
+    </Grid>
+  </Box>
+);
+
 // Componente para a seção de visão geral
-const OverviewSection = ({ amostras }) => (
-  <Grid container spacing={3} sx={{ mb: 4 }}>
-    <Grid item xs={12} md={8}>
-      <Dashboard />
+const OverviewSection = () => (
+  <Box sx={{ mb: 4 }}>
+    <TituloSecao>Visão Geral</TituloSecao>
+    <Grid container spacing={3} alignItems="stretch">
+      <Grid item xs={12} md={5}>
+        <Dashboard />
+      </Grid>
+      <Grid item xs={12} md={7}>
+        <ListaMovimentacoes />
+      </Grid>
     </Grid>
-    <Grid item xs={12} md={4}>
-      <AmostraCardContainer amostras={amostras} />
-    </Grid>
-  </Grid>
+  </Box>
 );
 
 // Componente para a seção de tendências
 const TrendsSection = () => (
   <Box sx={{ mb: 4 }}>
+    <TituloSecao>Tendências</TituloSecao>
     <LineChartDashboard />
   </Box>
 );
 
-// Componente para a seção de estoque e movimentações
-const StockSection = ({ reagentes }) => (
-  <Grid container spacing={3}>
-    <Grid item xs={12} md={6}>
-      <CardReabastecimentoEstoque reagentes={reagentes} />
-      <Box sx={{ mt: 2, textAlign: "center" }}></Box>
-    </Grid>
-    <Grid item xs={12} md={6}>
-      <ListaMovimentacoes />
-    </Grid>
-  </Grid>
-);
-
 function Menu() {
-  const [drawerOpen, setDrawerOpen] = useState(true);
   const navigate = useNavigate();
+  const [reagentesEstoqueBaixo, setReagentesEstoqueBaixo] = useState([]);
+  const [amostras, setAmostras] = useState([]);
 
-  const toggleDrawer = () => {
-    setDrawerOpen((prev) => !prev);
-  };
+  useEffect(() => {
+    getReagentesEstoqueBaixo()
+      .then(setReagentesEstoqueBaixo)
+      .catch((error) => console.error("Erro ao carregar reagentes com estoque baixo:", error));
+
+    getAmostras()
+      .then((dados) => setAmostras(amostrasProximasAVencer(dados)))
+      .catch((error) => console.error("Erro ao carregar amostras:", error));
+  }, []);
 
   return (
-    <Box sx={{ display: "flex" }}>
-      <AppBar
-        position="fixed"
-        sx={{ bgcolor: "#4CAF50", zIndex: (theme) => theme.zIndex.drawer + 1 }}
-      >
-        <Toolbar>
-          <IconButton
-            edge="start"
-            color="inherit"
-            onClick={toggleDrawer}
-            aria-label="Abrir menu lateral"
-          >
-            <MenuIcon />
-          </IconButton>
-          <Typography
-            variant="h6"
-            noWrap
-            component="div"
-            sx={{
-              flexGrow: 1,
-              textAlign: "left",
-              fontWeight: 600,
-              fontSize: "1.25rem",
-            }}
-          >
-            Menu Inicial
-          </Typography>
-        </Toolbar>
-      </AppBar>
-
-      <SideBar drawerOpen={drawerOpen} toggleDrawer={toggleDrawer} />
-
-      <Box
-        component="main"
+    <PageLayout
+      title="Menu Inicial"
+      contentSx={{
+        p: { xs: 2, sm: 3 },
+        mt: 0,
+        maxWidth: "1400px",
+        mx: "auto",
+      }}
+    >
+      <Typography
+        variant="h4"
         sx={{
-          flexGrow: 1,
-          p: { xs: 2, sm: 3 },
-          mt: 8,
-          maxWidth: "1400px",
-          mx: "auto",
+          fontWeight: 700,
+          fontSize: { xs: "1.5rem", sm: "2rem" },
+          mb: 3,
         }}
       >
-        <Typography
-          variant="h4"
-          sx={{
-            fontWeight: 700,
-            fontSize: { xs: "1.5rem", sm: "2rem" },
-            mb: 3,
-          }}
-        >
-          Painel de Controle
-        </Typography>
+        Painel de Controle
+      </Typography>
 
-        <ButtonBar navigate={navigate} />
-        <OverviewSection amostras={amostras} />
-        <TrendsSection />
-        <StockSection reagentes={reagentes} />
-      </Box>
-    </Box>
+      <ButtonBar navigate={navigate} />
+      <TrendsSection />
+      <AlertasSection reagentes={reagentesEstoqueBaixo} amostras={amostras} />
+      <OverviewSection />
+    </PageLayout>
   );
 }
 

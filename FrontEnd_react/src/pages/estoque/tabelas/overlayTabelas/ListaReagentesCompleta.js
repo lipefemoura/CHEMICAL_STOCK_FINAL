@@ -1,13 +1,22 @@
 import React, { useState, useEffect } from "react";
 import { Paper, IconButton } from "@mui/material";
+import { useNavigate } from "react-router-dom";
 import { FaEye, FaEdit, FaTrashAlt } from "react-icons/fa";
-import ReagenteDetailOverlay from "../../../components/ReagenteListaIcons/ReagenteDetailOverlay";
-import ReagenteEditOverlay from "../../../components/ReagenteListaIcons/ReagenteEditOverlay";
-import ReagenteExcluirOverlay from "../../../components/ReagenteListaIcons/ReagenteExcluirOverlay";
+import ReagenteDetailOverlay from "../../../components/reagenteListaIcons/ReagenteDetailOverlay";
+import ReagenteEditOverlay from "../../../components/reagenteListaIcons/ReagenteEditOverlay";
+import ReagenteExcluirOverlay from "../../../components/reagenteListaIcons/ReagenteExcluirOverlay";
 import OverlayFiltroReagente from "../../../components/OverlayFiltroReagente";
-import axios from "axios";
+import {
+  getReagentes,
+  buscarReagentePorNome,
+  buscarReagentesFiltrados,
+  deletarReagente,
+} from "../../../../services/reagenteService";
+import { formatarData } from "../../../../utils/formatarData";
 
-const ListaReagentesCompleta = ({ reagentes, onClose, onSave }) => {
+const ListaReagentesCompleta = ({ reagentes = [], onClose, onSave }) => {
+  const navigate = useNavigate();
+  const handleClose = onClose ?? (() => navigate("/estoque"));
   const [selectedReagente, setSelectedReagente] = useState(null);
   const [editOverlayOpen, setEditOverlayOpen] = useState(false);
   const [deleteOverlayOpen, setDeleteOverlayOpen] = useState(false);
@@ -18,50 +27,29 @@ const ListaReagentesCompleta = ({ reagentes, onClose, onSave }) => {
   const [showFiltroOverlay, setShowFiltroOverlay] = useState(false);
 
   useEffect(() => {
-    if (searchTerm.trim() === "") {
-      axios
-        .get("http://localhost:8080/reagente")
-        .then((res) => {
-          setAllReagentes(res.data);
-          setFilteredReagentes(res.data);
-        })
-        .catch((err) => console.error(err));
-    } else {
-      axios
-        .get(
-          `http://localhost:8080/reagente/buscarReagente?nome=${encodeURIComponent(searchTerm)}`,
-        )
-        .then((res) => {
-          setAllReagentes(res.data);
-          setFilteredReagentes(res.data);
-        })
-        .catch((err) => console.error(err));
-    }
+    const buscar =
+      searchTerm.trim() === ""
+        ? getReagentes()
+        : buscarReagentePorNome(searchTerm);
+
+    buscar
+      .then((data) => {
+        setAllReagentes(data);
+        setFilteredReagentes(data);
+      })
+      .catch((err) => console.error(err));
   }, [searchTerm]);
 
   const handleApplyFilters = (filtros) => {
-    console.log("Filtros aplicados:", filtros);
     setShowFiltroOverlay(false);
   };
 
   const handleClearFilters = () => {
-    console.log("Filtros limpos");
   };
 
   const handleFiltroAplicado = async (filtros) => {
-    const queryParams = new URLSearchParams();
-
-    if (filtros.nome) queryParams.append("nome", filtros.nome);
-    if (filtros.tipo) queryParams.append("tipo", filtros.tipo);
-    if (filtros.dataInicio)
-      queryParams.append("dataInicio", filtros.dataInicio);
-    if (filtros.dataFim) queryParams.append("dataFim", filtros.dataFim);
-
     try {
-      const response = await fetch(
-        `http://localhost:8080/reagente/filtroReagente?${queryParams.toString()}`,
-      );
-      const data = await response.json();
+      const data = await buscarReagentesFiltrados(filtros);
       setFilteredReagentes(data);
     } catch (error) {
       console.error("Erro ao buscar reagentes filtrados:", error);
@@ -84,18 +72,7 @@ const ListaReagentesCompleta = ({ reagentes, onClose, onSave }) => {
   };
 
   const handleConfirmDelete = async () => {
-    const response = await fetch(
-      `http://localhost:8080/reagente/${selectedReagente.id}`,
-      {
-        method: "DELETE",
-      },
-    );
-
-    if (response.ok) {
-      console.log("Reagente excluído com sucesso");
-    } else {
-      console.error("Erro ao excluir reagente");
-    }
+    await deletarReagente(selectedReagente.id);
 
     setDeleteOverlayOpen(false);
     setSelectedReagente(null);
@@ -105,7 +82,7 @@ const ListaReagentesCompleta = ({ reagentes, onClose, onSave }) => {
     <div style={overlayStyle}>
       <div style={modalStyle}>
         <button
-          onClick={onClose}
+          onClick={handleClose}
           style={{
             alignSelf: "flex-end",
             background: "transparent",
@@ -134,7 +111,7 @@ const ListaReagentesCompleta = ({ reagentes, onClose, onSave }) => {
             }}
           />
           <button
-            onClick={() => console.log("Buscar clicado")}
+            onClick={() => {}}
             style={{
               backgroundColor: "#4CAF50",
               color: "#fff",
@@ -190,7 +167,7 @@ const ListaReagentesCompleta = ({ reagentes, onClose, onSave }) => {
                 >
                   <td style={tdStyle}>{r.nome}</td>
                   <td style={tdStyle}>{r.tipo}</td>
-                  <td style={tdStyle}>{r.dataValidade}</td>
+                  <td style={tdStyle}>{formatarData(r.dataValidade)}</td>
                   <td style={tdStyle}>{r.quantidadeDeFrascos}</td>
                   <td style={tdStyle}>{r.lote}</td>
                   <td style={tdStyle}>

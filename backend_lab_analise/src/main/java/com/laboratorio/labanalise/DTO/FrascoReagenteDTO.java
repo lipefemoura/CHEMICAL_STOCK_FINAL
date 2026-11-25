@@ -15,6 +15,9 @@ public class FrascoReagenteDTO {
     private Double quantidadeAtual;
     private StatusFrasco status;
     private LocalDate dataValidade;
+    private String lote;
+    private String numeroControlado;
+    private String observacaoAjuste;
 
     public FrascoReagenteDTO() {}
 
@@ -74,7 +77,28 @@ public class FrascoReagenteDTO {
         this.dataValidade = dataValidade;
     }
 
+    public String getLote() {
+        return lote;
+    }
 
+    public void setLote(String lote) {
+        this.lote = lote;
+    }
 
+    public String getNumeroControlado() {
+        return numeroControlado;
+    }
+
+    public void setNumeroControlado(String numeroControlado) {
+        this.numeroControlado = numeroControlado;
+    }
+
+    public String getObservacaoAjuste() {
+        return observacaoAjuste;
+    }
+
+    public void setObservacaoAjuste(String observacaoAjuste) {
+        this.observacaoAjuste = observacaoAjuste;
+    }
 
 }

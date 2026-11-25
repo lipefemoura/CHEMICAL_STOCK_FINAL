@@ -1,317 +1,183 @@
 import React, { useState, useEffect } from "react";
 import {
   Box,
-  AppBar,
-  Toolbar,
-  IconButton,
   Typography,
   Button,
   TextField,
   Autocomplete,
-  RadioGroup,
-  FormControlLabel,
-  Radio,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Modal,
-  drawerOpen,
   Grid,
+  Divider,
 } from "@mui/material";
-import { useNavigate } from "react-router-dom";
-import MenuIcon from "@mui/icons-material/Menu";
-import SideBar from "../components/SideBar.js";
+import PageLayout from "../components/PageLayout.js";
 import {
   getReagentes,
   atualizarReagente,
-  getTiposReagentes,
-  getUnidadesReagentes,
 } from "../../services/reagenteService.js";
-import Reagente from "../../models/ReagenteModel.js";
 
+// Repor estoque é adicionar frascos novos a um reagente que já existe — não
+// editar o reagente. Por isso nome/marca/tipo/unidade só aparecem como
+// confirmação (somente leitura); o que é editável aqui é só o que muda a
+// cada entrega: lote, validade e a quantidade/volume dos frascos novos.
 const ReposicaoReagentOverlay = ({ onClose }) => {
   const [reagentes, setReagentes] = useState([]);
   const [selectedReagente, setSelectedReagente] = useState(null);
-  const [nome, setNome] = useState("");
-  const [marca, setMarca] = useState("");
   const [lote, setLote] = useState("");
   const [dataValidade, setDataValidade] = useState("");
-  const [controlado, setControlado] = useState("não");
-  const [numeroControlado, setNumeroControlado] = useState("");
-  const [quantidadeDeFrascos, setquantidadeDeFrascos] = useState("");
-  const [quantidadePorFrasco, setquantidadePorFrasco] = useState("");
-  const [selectedTipoReagente, setSelectedTipoReagente] = useState("");
-  const [selectedUnidade, setSelectedUnidade] = useState("");
-  const [drawerOpen, setDrawerOpen] = useState(true);
-  const [reagenteSelecionado, setReagenteSelecionado] = useState(null);
-
-  // Inicializando as variáveis que estavam gerando erro
-  const [tiposReagentes, setTiposReagentes] = useState([]); // Exemplo de inicialização
-  const [unidadesReagentes, setUnidadesReagentes] = useState([]); // Exemplo de inicialização
+  const [quantidadeDeFrascos, setQuantidadeDeFrascos] = useState("");
+  const [quantidadePorFrasco, setQuantidadePorFrasco] = useState("");
+  const [message, setMessage] = useState("");
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const reagentesData = await getReagentes();
-        const tiposData = await getTiposReagentes();
-        const unidadesData = await getUnidadesReagentes();
-
-        setReagentes(reagentesData);
-        setTiposReagentes(tiposData);
-        setUnidadesReagentes(unidadesData);
-      } catch (error) {
-        console.error("Erro ao carregar dados:", error);
-      }
-    };
-    fetchData();
+    getReagentes()
+      .then(setReagentes)
+      .catch((error) => console.error("Erro ao carregar reagentes:", error));
   }, []);
+
+  const handleSelecionarReagente = (event, value) => {
+    setSelectedReagente(value);
+    setLote("");
+    setDataValidade("");
+    setQuantidadeDeFrascos("");
+    setQuantidadePorFrasco(value?.quantidadePorFrasco ?? "");
+    setMessage("");
+  };
 
   const handleSubmit = async () => {
     if (!selectedReagente) {
-      alert("Selecione um reagente para repor o estoque.");
+      setMessage("Selecione um reagente para repor o estoque.");
+      return;
+    }
+    if (!lote || !dataValidade || !quantidadeDeFrascos || !quantidadePorFrasco) {
+      setMessage("Preencha lote, validade, quantidade de frascos e volume por frasco.");
       return;
     }
 
-    const reagente = {
-      nome,
-      marca,
-      lote,
-      dataValidade,
-      controlado: controlado === "sim",
-      numeroControlado: controlado === "sim" ? numeroControlado : null,
-      tipo: selectedTipoReagente,
-      unidadeReagente: selectedUnidade,
-      quantidadeDeFrascos: Number(quantidadeDeFrascos),
-      quantidadePorFrasco: Number(quantidadePorFrasco),
-    };
-
     try {
-      await atualizarReagente(selectedReagente.id, reagente);
+      await atualizarReagente(selectedReagente.id, {
+        lote,
+        dataValidade,
+        quantidadeDeFrascos: Number(quantidadeDeFrascos),
+        quantidadePorFrasco: Number(quantidadePorFrasco),
+      });
 
-      alert("Reagente atualizado com sucesso!");
-
+      setMessage("Estoque reposto com sucesso!");
       setSelectedReagente(null);
-      setNome("");
-      setMarca("");
       setLote("");
       setDataValidade("");
-      setControlado("não");
-      setNumeroControlado("");
-      setSelectedTipoReagente(null);
-      setSelectedUnidade(null);
-      setquantidadeDeFrascos("");
-      setquantidadePorFrasco("");
+      setQuantidadeDeFrascos("");
+      setQuantidadePorFrasco("");
     } catch (error) {
-      console.error("Erro ao atualizar reagente:", error);
-      alert("Erro ao atualizar reagente. Tente novamente.");
+      console.error("Erro ao repor estoque:", error);
+      setMessage("Erro ao repor estoque. Tente novamente.");
     }
   };
 
-  const toggleDrawer = () => setDrawerOpen(!drawerOpen);
-
   return (
-    <Box sx={{ display: "flex" }}>
-      <AppBar
-        position="fixed"
-        sx={{ bgcolor: "#4CAF50", zIndex: (theme) => theme.zIndex.drawer + 1 }}
+    <PageLayout title="Reposição de Reagentes">
+      <Box
+        sx={{
+          backgroundColor: "white",
+          padding: "30px",
+          borderRadius: "8px",
+          boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)",
+          maxWidth: "700px",
+          margin: "0 auto",
+        }}
       >
-        <Toolbar>
-          <IconButton edge="start" color="inherit" onClick={toggleDrawer}>
-            <MenuIcon />
-          </IconButton>
-          <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
-            Reposição de Reagentes
-          </Typography>
-        </Toolbar>
-      </AppBar>
+        <Typography variant="h4" gutterBottom align="center">
+          Reposição de Reagentes
+        </Typography>
 
-      <Box component="main" sx={{ flexGrow: 1, p: 3, mt: 4 }}>
-        <Box
-          sx={{
-            backgroundColor: "white",
-            padding: "30px",
-            borderRadius: "8px",
-            boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)",
-            maxWidth: "800px",
-            margin: "0 auto",
-          }}
-        >
-          <Typography variant="h4" gutterBottom align="center">
-            Reposição de Reagentes
-          </Typography>
-          <SideBar drawerOpen={drawerOpen} toggleDrawer={toggleDrawer} />
+        <Box component="form" sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+          <Autocomplete
+            options={reagentes}
+            getOptionLabel={(option) => option.nome}
+            value={selectedReagente}
+            onChange={handleSelecionarReagente}
+            renderInput={(params) => (
+              <TextField {...params} label="Reagente a repor" required margin="normal" />
+            )}
+          />
 
-          <Box
-            component="form"
-            sx={{ display: "flex", flexDirection: "column", gap: 2 }}
-          >
-            <Grid container spacing={2}>
-              {/* Autocomplete para reagentes cadastrados */}
-              <Grid item xs={12}>
-                <Autocomplete
-                  options={reagentes}
-                  getOptionLabel={(option) => option.nome}
-                  onChange={(event, value) => {
-                    setSelectedReagente(value);
+          {selectedReagente && (
+            <>
+              <Box sx={{ bgcolor: "#F5F5F5", borderRadius: 2, p: 2 }}>
+                <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+                  Você está repondo estoque de:
+                </Typography>
+                <Grid container spacing={1}>
+                  <Grid item xs={6}><Typography variant="body2"><strong>Nome:</strong> {selectedReagente.nome}</Typography></Grid>
+                  <Grid item xs={6}><Typography variant="body2"><strong>Marca:</strong> {selectedReagente.marca}</Typography></Grid>
+                  <Grid item xs={6}><Typography variant="body2"><strong>Tipo:</strong> {selectedReagente.tipo}</Typography></Grid>
+                  <Grid item xs={6}><Typography variant="body2"><strong>Unidade:</strong> {selectedReagente.unidadeReagente}</Typography></Grid>
+                </Grid>
+              </Box>
 
-                    if (value) {
-                      setNome(value.nome);
-                      setMarca(value.marca);
-                      setLote(value.lote);
+              <Divider />
 
-                      // Apenas armazena a string diretamente, pois os dados recebidos já são strings
-                      setSelectedTipoReagente(value.tipo);
-                      setSelectedUnidade(value.unidade);
-                    } else {
-                      setNome("");
-                      setMarca("");
-                      setLote("");
-                      setSelectedTipoReagente(null);
-                      setSelectedUnidade(null);
-                    }
-                  }}
-                  renderInput={(params) => (
-                    <TextField
-                      {...params}
-                      label="Reagentes Cadastrados"
-                      required
-                      margin="normal"
-                    />
-                  )}
-                />
-              </Grid>
+              <Typography variant="subtitle1" fontWeight="bold">
+                Dados desta entrega
+              </Typography>
 
-              {/* Nome e Marca */}
-              <Grid item xs={12} sm={6}>
-                <TextField
-                  fullWidth
-                  label="Nome do Reagente"
-                  value={nome}
-                  onChange={(e) => setNome(e.target.value)}
-                />
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <TextField
-                  fullWidth
-                  label="Marca do Reagente"
-                  value={marca}
-                  onChange={(e) => setMarca(e.target.value)}
-                />
-              </Grid>
-
-              {/* Lote */}
-              <Grid item xs={12} sm={6}>
-                <TextField
-                  fullWidth
-                  label="Lote"
-                  value={lote}
-                  onChange={(e) => setLote(e.target.value)}
-                />
-              </Grid>
-
-              {/* Tipo e Unidade do Reagente */}
-              <Grid item xs={12} sm={6}>
-                <Autocomplete
-                  options={tiposReagentes}
-                  value={selectedTipoReagente}
-                  onChange={(event, newValue) =>
-                    setSelectedTipoReagente(newValue)
-                  }
-                  renderInput={(params) => (
-                    <TextField {...params} label="Tipo de Reagente" />
-                  )}
-                />
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <Autocomplete
-                  options={unidadesReagentes}
-                  value={selectedUnidade}
-                  onChange={(event, newValue) => setSelectedUnidade(newValue)}
-                  renderInput={(params) => (
-                    <TextField {...params} label="Unidade" />
-                  )}
-                />
-              </Grid>
-
-              {/* Campos Editáveis */}
-              <Grid item xs={12} sm={6}>
-                <TextField
-                  fullWidth
-                  label="Data de Validade"
-                  type="date"
-                  required
-                  InputLabelProps={{ shrink: true }}
-                  value={dataValidade}
-                  onChange={(e) => setDataValidade(e.target.value)}
-                />
-              </Grid>
-
-              {/* Reagente Controlado */}
-              <Grid item xs={12}>
-                <Typography variant="h6">Reagente Controlado</Typography>
-                <RadioGroup
-                  row
-                  value={controlado}
-                  onChange={(e) => setControlado(e.target.value)}
-                >
-                  <FormControlLabel
-                    value="sim"
-                    control={<Radio />}
-                    label="Sim"
-                  />
-                  <FormControlLabel
-                    value="não"
-                    control={<Radio />}
-                    label="Não"
-                  />
-                </RadioGroup>
-              </Grid>
-
-              {controlado === "sim" && (
+              <Grid container spacing={2}>
                 <Grid item xs={12} sm={6}>
                   <TextField
                     fullWidth
-                    label="Número do Reagente Controlado"
+                    label="Lote (deste lote que está chegando)"
                     required
-                    value={numeroControlado}
-                    onChange={(e) => setNumeroControlado(e.target.value)}
+                    value={lote}
+                    onChange={(e) => setLote(e.target.value)}
                   />
                 </Grid>
-              )}
-
-              <Grid item xs={6}>
-                <TextField
-                  label="Quantidade de Frascos"
-                  variant="outlined"
-                  type="number"
-                  fullWidth
-                  value={quantidadeDeFrascos}
-                  onChange={(e) => setquantidadeDeFrascos(e.target.value)}
-                />
+                <Grid item xs={12} sm={6}>
+                  <TextField
+                    fullWidth
+                    label="Validade deste lote"
+                    type="date"
+                    required
+                    InputLabelProps={{ shrink: true }}
+                    value={dataValidade}
+                    onChange={(e) => setDataValidade(e.target.value)}
+                  />
+                </Grid>
+                <Grid item xs={6}>
+                  <TextField
+                    label="Quantidade de Frascos"
+                    type="number"
+                    required
+                    fullWidth
+                    value={quantidadeDeFrascos}
+                    onChange={(e) => setQuantidadeDeFrascos(e.target.value)}
+                  />
+                </Grid>
+                <Grid item xs={6}>
+                  <TextField
+                    label={`Volume por Frasco${selectedReagente.unidadeReagente ? ` (${selectedReagente.unidadeReagente})` : ""}`}
+                    type="number"
+                    required
+                    fullWidth
+                    value={quantidadePorFrasco}
+                    onChange={(e) => setQuantidadePorFrasco(e.target.value)}
+                  />
+                </Grid>
               </Grid>
-              <Grid item xs={6}>
-                <TextField
-                  label="Volume por Frasco"
-                  variant="outlined"
-                  type="number"
-                  fullWidth
-                  value={quantidadePorFrasco}
-                  onChange={(e) => setquantidadePorFrasco(e.target.value)}
-                />
-              </Grid>
-            </Grid>
+            </>
+          )}
 
-            {/* Botão de salvar */}
-            <Box display="flex" justifyContent="center" marginTop={2}>
-              <Button variant="contained" onClick={handleSubmit}>
-                Salvar
-              </Button>
-            </Box>
+          {message && (
+            <Typography variant="body2" color={message.includes("sucesso") ? "success.main" : "error"}>
+              {message}
+            </Typography>
+          )}
+
+          <Box display="flex" justifyContent="center" marginTop={2}>
+            <Button variant="contained" onClick={handleSubmit} disabled={!selectedReagente}>
+              Confirmar Reposição
+            </Button>
           </Box>
         </Box>
       </Box>
-    </Box>
+    </PageLayout>
   );
 };
 

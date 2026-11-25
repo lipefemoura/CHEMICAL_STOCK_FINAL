@@ -1,5 +1,6 @@
 package com.laboratorio.labanalise.repositories;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -19,6 +20,8 @@ public interface FrascoReagenteRepository extends JpaRepository<FrascoReagente, 
             Reagente reagente,
             List<StatusFrasco> status
     );
+
+    List<FrascoReagente> findByReagenteId(Long reagenteId);
 
     @Query("""
         SELECT f FROM FrascoReagente f
@@ -65,4 +68,27 @@ public interface FrascoReagenteRepository extends JpaRepository<FrascoReagente, 
 
     @Query("SELECT COUNT(f) FROM FrascoReagente f")
     long getTotalFrascos();
+
+    // Conta reagentes com ao menos um frasco em estoque (CHEIO/EM_USO)
+    // vencido, ou vencendo até uma data-limite — a data do próprio Reagente
+    // não serve mais pra isso: uma reposição com lote novo sobrescreve esse
+    // campo agregado e esconde frascos antigos ainda vencidos na prateleira.
+    @Query("""
+        SELECT COUNT(DISTINCT f.reagente.id)
+        FROM FrascoReagente f
+        WHERE f.status IN :statusDisponivel
+        AND f.dataValidade < :hoje
+    """)
+    long contarReagentesComFrascoVencido(@Param("hoje") LocalDate hoje,
+                                          @Param("statusDisponivel") List<StatusFrasco> statusDisponivel);
+
+    @Query("""
+        SELECT COUNT(DISTINCT f.reagente.id)
+        FROM FrascoReagente f
+        WHERE f.status IN :statusDisponivel
+        AND f.dataValidade BETWEEN :hoje AND :limite
+    """)
+    long contarReagentesComFrascoProximoVencimento(@Param("hoje") LocalDate hoje,
+                                                    @Param("limite") LocalDate limite,
+                                                    @Param("statusDisponivel") List<StatusFrasco> statusDisponivel);
 }

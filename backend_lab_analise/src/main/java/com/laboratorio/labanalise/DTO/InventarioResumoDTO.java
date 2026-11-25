@@ -2,33 +2,13 @@ package com.laboratorio.labanalise.DTO;
 
 public class InventarioResumoDTO {
 
-    // Reagentes
     private long totalReagentes;
     private long reagentesVencidos;
-    private long reagentesProximosVencimento; // até 30 dias
+    private long reagentesProximosVencimento;
     private long reagentesControlados;
-
-    // Frascos
-    private long totalFrascos;
-    private long frascosVazios;
-    private long frascosEmUso;
-    private long frascosCheios;
-
-    // Equipamentos
-    private long totalEquipamentos;
-    private long equipamentosEmManutencao;
-    private long equipamentosInativos;
-    private long equipamentosAtivos;
-
-    // Resíduos
-    private long totalResiduos;
-    private long residuosEmEstoque;
-    private long residuosTratados;
-    private long residuosDescartados;
 
     public InventarioResumoDTO() {}
 
-    // Getters e Setters
     public long getTotalReagentes() { return totalReagentes; }
     public void setTotalReagentes(long totalReagentes) { this.totalReagentes = totalReagentes; }
 
@@ -41,41 +21,28 @@ public class InventarioResumoDTO {
     public long getReagentesControlados() { return reagentesControlados; }
     public void setReagentesControlados(long reagentesControlados) { this.reagentesControlados = reagentesControlados; }
 
-    public long getTotalFrascos() { return totalFrascos; }
-    public void setTotalFrascos(long totalFrascos) { this.totalFrascos = totalFrascos; }
+    private long reagentesEstoqueBaixo;
 
-    public long getFrascosVazios() { return frascosVazios; }
-    public void setFrascosVazios(long frascosVazios) { this.frascosVazios = frascosVazios; }
+    public long getReagentesEstoqueBaixo() { return reagentesEstoqueBaixo; }
+    public void setReagentesEstoqueBaixo(long reagentesEstoqueBaixo) { this.reagentesEstoqueBaixo = reagentesEstoqueBaixo; }
 
-    public long getFrascosEmUso() { return frascosEmUso; }
-    public void setFrascosEmUso(long frascosEmUso) { this.frascosEmUso = frascosEmUso; }
-
-    public long getFrascosCheios() { return frascosCheios; }
-    public void setFrascosCheios(long frascosCheios) { this.frascosCheios = frascosCheios; }
+    // Equipamentos
+    private long totalEquipamentos;
+    private long equipamentosAtivos;
+    private long equipamentosEmManutencao;
+    private long equipamentosInativos;
 
     public long getTotalEquipamentos() { return totalEquipamentos; }
     public void setTotalEquipamentos(long totalEquipamentos) { this.totalEquipamentos = totalEquipamentos; }
+
+    public long getEquipamentosAtivos() { return equipamentosAtivos; }
+    public void setEquipamentosAtivos(long equipamentosAtivos) { this.equipamentosAtivos = equipamentosAtivos; }
 
     public long getEquipamentosEmManutencao() { return equipamentosEmManutencao; }
     public void setEquipamentosEmManutencao(long equipamentosEmManutencao) { this.equipamentosEmManutencao = equipamentosEmManutencao; }
 
     public long getEquipamentosInativos() { return equipamentosInativos; }
     public void setEquipamentosInativos(long equipamentosInativos) { this.equipamentosInativos = equipamentosInativos; }
-
-    public long getEquipamentosAtivos() { return equipamentosAtivos; }
-    public void setEquipamentosAtivos(long equipamentosAtivos) { this.equipamentosAtivos = equipamentosAtivos; }
-
-    public long getTotalResiduos() { return totalResiduos; }
-    public void setTotalResiduos(long totalResiduos) { this.totalResiduos = totalResiduos; }
-
-    public long getResiduosEmEstoque() { return residuosEmEstoque; }
-    public void setResiduosEmEstoque(long residuosEmEstoque) { this.residuosEmEstoque = residuosEmEstoque; }
-
-    public long getResiduosTratados() { return residuosTratados; }
-    public void setResiduosTratados(long residuosTratados) { this.residuosTratados = residuosTratados; }
-
-    public long getResiduosDescartados() { return residuosDescartados; }
-    public void setResiduosDescartados(long residuosDescartados) { this.residuosDescartados = residuosDescartados; }
 
     // Movimentações
     private long movimentacoesHoje;

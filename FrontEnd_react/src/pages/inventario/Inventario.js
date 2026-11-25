@@ -1,8 +1,5 @@
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState } from "react";
 import {
-  AppBar,
-  Toolbar,
-  IconButton,
   Typography,
   Box,
   Grid,
@@ -26,33 +23,35 @@ import {
   InputLabel,
   Button,
   Collapse,
+  Tooltip,
 } from "@mui/material";
 
-import MenuIcon from "@mui/icons-material/Menu";
 import ScienceIcon from "@mui/icons-material/Science";
 import BuildIcon from "@mui/icons-material/Build";
-import DeleteIcon from "@mui/icons-material/Delete";
-import Inventory2Icon from "@mui/icons-material/Inventory2";
 import SearchIcon from "@mui/icons-material/Search";
 import FilterListIcon from "@mui/icons-material/FilterList";
-import CloseIcon from "@mui/icons-material/Close";
 import HistoryIcon from "@mui/icons-material/History";
+import FactCheckIcon from "@mui/icons-material/FactCheck";
+import AssessmentIcon from "@mui/icons-material/Assessment";
+import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 
-import SideBar from "../components/SideBar";
+import PageLayout from "../components/PageLayout";
+import ConferenciaEstoqueDialog from "../components/ConferenciaEstoqueDialog";
+import FrascosDetalheDialog from "../components/FrascosDetalheDialog";
+import PainelConferencias from "./PainelConferencias";
+import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 
 import {
   getInventarioReagentes,
   getInventarioEquipamentos,
-  getInventarioResiduos,
-  getInventarioFrascos,
   getInventarioResumo,
+  getDashboardConferencias,
 } from "../../services/inventarioService";
 
 import {
-  getMovimentacoesEquipamentos,
-  getMovimentacoesResiduos,
   getMovimentacoesReagentes,
 } from "../../services/movimentacaoInventarioService";
+import { formatarDataHora } from "../../utils/formatarData";
 
 const PAGE_SIZE = 10;
 
@@ -180,10 +179,16 @@ const AbaCard = ({ title, icon, color, total, alertas, ativo, onClick }) => (
               color={a.valor > 0 ? a.cor : "default"}
               sx={{
                 fontSize: "0.75rem",
-                height: 26,
+                height: "auto",
+                minHeight: 26,
                 width: "100%",
                 justifyContent: "center",
-                "& .MuiChip-label": { px: 1 },
+                "& .MuiChip-label": {
+                  px: 1,
+                  py: 0.5,
+                  whiteSpace: "normal",
+                  textAlign: "center",
+                },
               }}
             />
           ))}
@@ -194,19 +199,13 @@ const AbaCard = ({ title, icon, color, total, alertas, ativo, onClick }) => (
 );
 
 /* ======================================================
-   CHIP DE STATUS
+   CHIP DE STATUS (equipamentos)
 ====================================================== */
 const StatusChip = ({ status }) => {
   const cores = {
     ATIVO: "success",
-    CHEIO: "success",
-    EM_USO: "warning",
-    VAZIO: "error",
     MANUTENCAO: "warning",
     INATIVO: "default",
-    EM_ESTOQUE: "info",
-    DESCARTADO: "default",
-    TRATADO: "success",
   };
   return (
     <Chip
@@ -218,226 +217,57 @@ const StatusChip = ({ status }) => {
 };
 
 /* ======================================================
-   FILTROS POR ABA
+   FILTROS
 ====================================================== */
-
-// Estilos compactos para os campos de filtro
 const sxInput = { fontSize: "0.78rem" };
 const sxMenuItem = { fontSize: "0.78rem" };
-
-const CampoTexto = ({
-  label,
-  name,
-  value,
-  onChange,
-  type = "text",
-  shrink = false,
-  adornment = false,
-}) => (
-  <TextField
-    fullWidth
-    size="small"
-    label={label}
-    name={name}
-    value={value}
-    onChange={onChange}
-    type={type}
-    InputProps={
-      adornment
-        ? {
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon sx={{ fontSize: 14 }} />
-              </InputAdornment>
-            ),
-            style: sxInput,
-          }
-        : { style: sxInput }
-    }
-    InputLabelProps={{ style: sxInput, ...(shrink ? { shrink: true } : {}) }}
-    inputProps={{ style: sxInput }}
-  />
-);
-
-const CampoSelect = ({ label, name, value, onChange, children }) => (
-  <FormControl fullWidth size="small">
-    <InputLabel sx={sxInput}>{label}</InputLabel>
-    <Select
-      name={name}
-      value={value}
-      onChange={onChange}
-      label={label}
-      sx={sxInput}
-    >
-      {children}
-    </Select>
-  </FormControl>
-);
-
-const BotaoLimpar = ({ onLimpar }) => (
-  <Button
-    fullWidth
-    variant="outlined"
-    size="small"
-    onClick={onLimpar}
-    sx={{
-      borderColor: "#4CAF50",
-      color: "#4CAF50",
-      height: "40px",
-      fontSize: "0.72rem",
-      textTransform: "none",
-      whiteSpace: "nowrap",
-    }}
-  >
-    Limpar
-  </Button>
-);
 
 const FiltrosReagentes = ({ filtros, onChange, onLimpar }) => (
   <Grid container spacing={1} alignItems="center">
     <Grid item xs={12} sm={6} md={3}>
-      <CampoTexto
-        label="Nome"
-        name="nome"
-        value={filtros.nome}
-        onChange={onChange}
-        adornment
+      <TextField
+        fullWidth size="small" label="Nome" name="nome"
+        value={filtros.nome} onChange={onChange}
+        InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon sx={{ fontSize: 14 }} /></InputAdornment>, style: sxInput }}
+        InputLabelProps={{ style: sxInput }}
       />
     </Grid>
     <Grid item xs={6} sm={3} md={2}>
-      <CampoSelect
-        label="Tipo"
-        name="tipo"
-        value={filtros.tipo}
-        onChange={onChange}
-      >
-        <MenuItem value="" sx={sxMenuItem}>
-          Todos
-        </MenuItem>
-        <MenuItem value="ÁCIDO" sx={sxMenuItem}>
-          Ácido
-        </MenuItem>
-        <MenuItem value="BASE" sx={sxMenuItem}>
-          Base
-        </MenuItem>
-        <MenuItem value="SAL" sx={sxMenuItem}>
-          Sal
-        </MenuItem>
-        <MenuItem value="ÓXIDO" sx={sxMenuItem}>
-          Óxido
-        </MenuItem>
-        <MenuItem value="PERÓXIDO" sx={sxMenuItem}>
-          Peróxido
-        </MenuItem>
-        <MenuItem value="INDICADOR" sx={sxMenuItem}>
-          Indicador
-        </MenuItem>
-        <MenuItem value="HIDRETO" sx={sxMenuItem}>
-          Hidreto
-        </MenuItem>
-        <MenuItem value="OUTRO" sx={sxMenuItem}>
-          Outro
-        </MenuItem>
-      </CampoSelect>
+      <FormControl fullWidth size="small">
+        <InputLabel sx={sxInput}>Tipo</InputLabel>
+        <Select name="tipo" value={filtros.tipo} onChange={onChange} label="Tipo" sx={sxInput}>
+          <MenuItem value="" sx={sxMenuItem}>Todos</MenuItem>
+          {["ÁCIDO","BASE","SAL","ÓXIDO","PERÓXIDO","INDICADOR","HIDRETO","OUTRO"].map(t => (
+            <MenuItem key={t} value={t} sx={sxMenuItem}>{t.charAt(0) + t.slice(1).toLowerCase()}</MenuItem>
+          ))}
+        </Select>
+      </FormControl>
     </Grid>
     <Grid item xs={6} sm={3} md={2}>
-      <CampoSelect
-        label="Controlado"
-        name="controlado"
-        value={filtros.controlado}
-        onChange={onChange}
-      >
-        <MenuItem value="" sx={sxMenuItem}>
-          Todos
-        </MenuItem>
-        <MenuItem value="sim" sx={sxMenuItem}>
-          Sim
-        </MenuItem>
-        <MenuItem value="nao" sx={sxMenuItem}>
-          Não
-        </MenuItem>
-      </CampoSelect>
+      <FormControl fullWidth size="small">
+        <InputLabel sx={sxInput}>Controlado</InputLabel>
+        <Select name="controlado" value={filtros.controlado} onChange={onChange} label="Controlado" sx={sxInput}>
+          <MenuItem value="" sx={sxMenuItem}>Todos</MenuItem>
+          <MenuItem value="sim" sx={sxMenuItem}>Sim</MenuItem>
+          <MenuItem value="nao" sx={sxMenuItem}>Não</MenuItem>
+        </Select>
+      </FormControl>
     </Grid>
     <Grid item xs={6} sm={3} md={2}>
-      <CampoTexto
-        label="Validade de"
-        name="validadeInicio"
-        value={filtros.validadeInicio}
-        onChange={onChange}
-        type="date"
-        shrink
-      />
+      <TextField fullWidth size="small" label="Validade de" name="validadeInicio"
+        value={filtros.validadeInicio} onChange={onChange} type="date"
+        InputProps={{ style: sxInput }} InputLabelProps={{ style: sxInput, shrink: true }} />
     </Grid>
     <Grid item xs={6} sm={3} md={2}>
-      <CampoTexto
-        label="Validade até"
-        name="validadeFim"
-        value={filtros.validadeFim}
-        onChange={onChange}
-        type="date"
-        shrink
-      />
+      <TextField fullWidth size="small" label="Validade até" name="validadeFim"
+        value={filtros.validadeFim} onChange={onChange} type="date"
+        InputProps={{ style: sxInput }} InputLabelProps={{ style: sxInput, shrink: true }} />
     </Grid>
     <Grid item xs={12} sm={6} md={1}>
-      <BotaoLimpar onLimpar={onLimpar} />
-    </Grid>
-  </Grid>
-);
-
-const FiltrosFrascos = ({ filtros, onChange, onLimpar }) => (
-  <Grid container spacing={1} alignItems="center">
-    <Grid item xs={12} sm={6} md={4}>
-      <CampoTexto
-        label="Reagente"
-        name="nome"
-        value={filtros.nome}
-        onChange={onChange}
-        adornment
-      />
-    </Grid>
-    <Grid item xs={6} sm={3} md={3}>
-      <CampoSelect
-        label="Status"
-        name="status"
-        value={filtros.status}
-        onChange={onChange}
-      >
-        <MenuItem value="" sx={sxMenuItem}>
-          Todos
-        </MenuItem>
-        <MenuItem value="CHEIO" sx={sxMenuItem}>
-          Cheio
-        </MenuItem>
-        <MenuItem value="EM_USO" sx={sxMenuItem}>
-          Em uso
-        </MenuItem>
-        <MenuItem value="VAZIO" sx={sxMenuItem}>
-          Vazio
-        </MenuItem>
-      </CampoSelect>
-    </Grid>
-    <Grid item xs={6} sm={3} md={2}>
-      <CampoTexto
-        label="Validade de"
-        name="validadeInicio"
-        value={filtros.validadeInicio}
-        onChange={onChange}
-        type="date"
-        shrink
-      />
-    </Grid>
-    <Grid item xs={6} sm={3} md={2}>
-      <CampoTexto
-        label="Validade até"
-        name="validadeFim"
-        value={filtros.validadeFim}
-        onChange={onChange}
-        type="date"
-        shrink
-      />
-    </Grid>
-    <Grid item xs={12} sm={6} md={1}>
-      <BotaoLimpar onLimpar={onLimpar} />
+      <Button fullWidth variant="outlined" size="small" onClick={onLimpar}
+        sx={{ borderColor: "#4CAF50", color: "#4CAF50", height: "40px", fontSize: "0.72rem", textTransform: "none" }}>
+        Limpar
+      </Button>
     </Grid>
   </Grid>
 );
@@ -445,128 +275,64 @@ const FiltrosFrascos = ({ filtros, onChange, onLimpar }) => (
 const FiltrosEquipamentos = ({ filtros, onChange, onLimpar }) => (
   <Grid container spacing={1} alignItems="center">
     <Grid item xs={12} sm={6} md={7}>
-      <CampoTexto
-        label="Nome"
-        name="nome"
-        value={filtros.nome}
-        onChange={onChange}
-        adornment
+      <TextField
+        fullWidth size="small" label="Nome" name="nome"
+        value={filtros.nome} onChange={onChange}
+        InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon sx={{ fontSize: 14 }} /></InputAdornment>, style: sxInput }}
+        InputLabelProps={{ style: sxInput }}
       />
     </Grid>
     <Grid item xs={12} sm={4} md={4}>
-      <CampoSelect
-        label="Status"
-        name="status"
-        value={filtros.status}
-        onChange={onChange}
-      >
-        <MenuItem value="" sx={sxMenuItem}>
-          Todos
-        </MenuItem>
-        <MenuItem value="ATIVO" sx={sxMenuItem}>
-          Ativo
-        </MenuItem>
-        <MenuItem value="INATIVO" sx={sxMenuItem}>
-          Inativo
-        </MenuItem>
-        <MenuItem value="MANUTENCAO" sx={sxMenuItem}>
-          Manutenção
-        </MenuItem>
-      </CampoSelect>
+      <FormControl fullWidth size="small">
+        <InputLabel sx={sxInput}>Status</InputLabel>
+        <Select name="status" value={filtros.status} onChange={onChange} label="Status" sx={sxInput}>
+          <MenuItem value="" sx={sxMenuItem}>Todos</MenuItem>
+          <MenuItem value="ATIVO" sx={sxMenuItem}>Ativo</MenuItem>
+          <MenuItem value="INATIVO" sx={sxMenuItem}>Inativo</MenuItem>
+          <MenuItem value="MANUTENCAO" sx={sxMenuItem}>Manutenção</MenuItem>
+        </Select>
+      </FormControl>
     </Grid>
     <Grid item xs={12} sm={2} md={1}>
-      <BotaoLimpar onLimpar={onLimpar} />
-    </Grid>
-  </Grid>
-);
-
-const FiltrosResiduos = ({ filtros, onChange, onLimpar }) => (
-  <Grid container spacing={1} alignItems="center">
-    <Grid item xs={12} sm={6} md={3}>
-      <CampoTexto
-        label="Nome"
-        name="nome"
-        value={filtros.nome}
-        onChange={onChange}
-        adornment
-      />
-    </Grid>
-    <Grid item xs={6} sm={3} md={2}>
-      <CampoSelect
-        label="Status"
-        name="status"
-        value={filtros.status}
-        onChange={onChange}
-      >
-        <MenuItem value="" sx={sxMenuItem}>
-          Todos
-        </MenuItem>
-        <MenuItem value="EM_ESTOQUE" sx={sxMenuItem}>
-          Em estoque
-        </MenuItem>
-        <MenuItem value="TRATADO" sx={sxMenuItem}>
-          Tratado
-        </MenuItem>
-        <MenuItem value="DESCARTADO" sx={sxMenuItem}>
-          Descartado
-        </MenuItem>
-      </CampoSelect>
-    </Grid>
-    <Grid item xs={6} sm={3} md={2}>
-      <CampoTexto
-        label="Tipo"
-        name="tipo"
-        value={filtros.tipo}
-        onChange={onChange}
-      />
-    </Grid>
-    <Grid item xs={6} sm={3} md={2}>
-      <CampoTexto
-        label="Geração de"
-        name="geracaoInicio"
-        value={filtros.geracaoInicio}
-        onChange={onChange}
-        type="date"
-        shrink
-      />
-    </Grid>
-    <Grid item xs={6} sm={3} md={2}>
-      <CampoTexto
-        label="Geração até"
-        name="geracaoFim"
-        value={filtros.geracaoFim}
-        onChange={onChange}
-        type="date"
-        shrink
-      />
-    </Grid>
-    <Grid item xs={12} sm={6} md={1}>
-      <BotaoLimpar onLimpar={onLimpar} />
+      <Button fullWidth variant="outlined" size="small" onClick={onLimpar}
+        sx={{ borderColor: "#4CAF50", color: "#4CAF50", height: "40px", fontSize: "0.72rem", textTransform: "none" }}>
+        Limpar
+      </Button>
     </Grid>
   </Grid>
 );
 
 /* ======================================================
-   COLUNAS POR ABA
+   COLUNAS
 ====================================================== */
+const labelMinimo = (item) =>
+  item.unidadeQuantidadeMinima === "FRASCOS"
+    ? `${item.quantidadeMinima} frasco(s)`
+    : `${item.quantidadeMinima} ${item.unidade ?? ""}`;
+
 const colunasReagentes = [
   { key: "nome", label: "Nome", ordenavel: true },
   { key: "descricao", label: "Marca / Lote", ordenavel: true },
-  { key: "quantidade", label: "Qtd. Frascos", ordenavel: true },
-  { key: "unidade", label: "Unidade", ordenavel: true },
+  {
+    key: "quantidade",
+    label: "Quantidade em Estoque",
+    ordenavel: true,
+    render: (item) =>
+      item.estoqueBaixo ? (
+        <Tooltip title={`Estoque baixo — mínimo configurado: ${labelMinimo(item)}`}>
+          <Box display="flex" alignItems="center" gap={0.5} sx={{ color: "#C62828" }}>
+            <WarningAmberIcon fontSize="small" />
+            {item.quantidade} {item.unidade ?? ""}
+          </Box>
+        </Tooltip>
+      ) : (
+        `${item.quantidade} ${item.unidade ?? ""}`
+      ),
+  },
   { key: "informacaoExtra", label: "Validade", ordenavel: true },
   {
-    key: "status",
-    label: "Tipo",
-    ordenavel: true,
-    render: (item) => (
-      <Chip
-        label={item.status}
-        size="small"
-        color="primary"
-        variant="outlined"
-      />
-    ),
+    key: "status", label: "Tipo", ordenavel: true,
+    render: (item) => <Chip label={item.status} size="small" color="primary" variant="outlined" />,
   },
 ];
 
@@ -575,106 +341,39 @@ const colunasEquipamentos = [
   { key: "descricao", label: "Modelo / Fabricante", ordenavel: true },
   { key: "informacaoExtra", label: "Nº Série", ordenavel: true },
   {
-    key: "status",
-    label: "Status",
-    ordenavel: true,
-    render: (item) => <StatusChip status={item.status} />,
-  },
-];
-
-const colunasResiduos = [
-  { key: "nome", label: "Nome", ordenavel: true },
-  { key: "descricao", label: "Tipo / Estado Físico", ordenavel: true },
-  { key: "quantidade", label: "Quantidade", ordenavel: true },
-  { key: "unidade", label: "Unidade", ordenavel: true },
-  {
-    key: "status",
-    label: "Status",
-    ordenavel: true,
-    render: (item) => <StatusChip status={item.status} />,
-  },
-  { key: "informacaoExtra", label: "Observação", ordenavel: false },
-];
-
-const colunasFrascos = [
-  { key: "nome", label: "Reagente", ordenavel: true },
-  { key: "descricao", label: "Capacidade", ordenavel: true },
-  { key: "quantidade", label: "Quantidade Atual", ordenavel: true },
-  { key: "unidade", label: "Unidade", ordenavel: true },
-  { key: "informacaoExtra", label: "Validade", ordenavel: true },
-  {
-    key: "status",
-    label: "Status",
-    ordenavel: true,
+    key: "status", label: "Status", ordenavel: true,
     render: (item) => <StatusChip status={item.status} />,
   },
 ];
 
 /* ======================================================
-   TABELA DE MOVIMENTAÇÕES
-====================================================== */
-/* ======================================================
-   FILTROS INICIAIS
+   FILTROS INICIAIS POR ABA
 ====================================================== */
 const filtrosIniciais = {
-  reagentes: {
-    nome: "",
-    tipo: "",
-    controlado: "",
-    validadeInicio: "",
-    validadeFim: "",
-  },
-  frascos: { nome: "", status: "", validadeInicio: "", validadeFim: "" },
+  reagentes: { nome: "", tipo: "", controlado: "", validadeInicio: "", validadeFim: "" },
   equipamentos: { nome: "", status: "" },
-  residuos: {
-    nome: "",
-    status: "",
-    tipo: "",
-    geracaoInicio: "",
-    geracaoFim: "",
-  },
 };
 
 /* ======================================================
-   TABELA DE MOVIMENTAÇÕES
+   TABELA DE MOVIMENTAÇÕES (reagentes)
 ====================================================== */
 const tipoChipColor = {
-  // Equipamento
-  CADASTRO: "default",
-  ENTRADA_MANUTENCAO: "warning",
-  SAIDA_MANUTENCAO: "success",
-  DESATIVACAO: "error",
-  REATIVACAO: "success",
-  // Resíduo
-  GERACAO: "info",
-  TRATAMENTO: "warning",
-  DESCARTE: "default",
-  // Reagente
   ENTRADA: "success",
   SAIDA: "error",
+  AJUSTE: "warning",
 };
 
 const tipoLabel = {
-  // Equipamento
-  CADASTRO: "Cadastro",
-  ENTRADA_MANUTENCAO: "Entrada Manutenção",
-  SAIDA_MANUTENCAO: "Saída Manutenção",
-  DESATIVACAO: "Desativação",
-  REATIVACAO: "Reativação",
-  // Resíduo
-  GERACAO: "Geração",
-  TRATAMENTO: "Tratamento",
-  DESCARTE: "Descarte",
-  // Reagente
   ENTRADA: "Entrada",
   SAIDA: "Saída",
+  AJUSTE: "Ajuste",
 };
 
 const colunasMov = [
   { key: "dataMovimentacao", label: "Data" },
-  { key: "origem", label: "Origem" },
-  { key: "nome", label: "Item" },
+  { key: "nome", label: "Reagente" },
   { key: "tipo", label: "Tipo" },
+  { key: "quantidadeAlterada", label: "Quantidade" },
   { key: "motivo", label: "Motivo" },
   { key: "registradoPor", label: "Registrado por" },
 ];
@@ -702,7 +401,6 @@ const ordenarMovimentacoes = (itens, coluna, direcao) => {
 const MOV_PAGE_SIZE = 10;
 
 const TabelaMovimentacoes = ({ movimentacoes, loadingMov }) => {
-  const [filtroOrigem, setFiltroOrigem] = useState("todos");
   const [filtroBusca, setFiltroBusca] = useState("");
   const [colunaOrdem, setColunaOrdem] = useState("dataMovimentacao");
   const [direcao, setDirecao] = useState("desc");
@@ -720,12 +418,11 @@ const TabelaMovimentacoes = ({ movimentacoes, loadingMov }) => {
 
   const itensFiltradosOrdenados = ordenarMovimentacoes(
     movimentacoes.filter((m) => {
-      const origemOk = filtroOrigem === "todos" || m.origem === filtroOrigem;
-      const buscaOk =
+      return (
         !filtroBusca ||
         m.nome?.toLowerCase().includes(filtroBusca.toLowerCase()) ||
-        m.motivo?.toLowerCase().includes(filtroBusca.toLowerCase());
-      return origemOk && buscaOk;
+        m.motivo?.toLowerCase().includes(filtroBusca.toLowerCase())
+      );
     }),
     colunaOrdem,
     direcao,
@@ -739,16 +436,11 @@ const TabelaMovimentacoes = ({ movimentacoes, loadingMov }) => {
     paginaAtual * MOV_PAGE_SIZE,
   );
 
-  const handleFiltroOrigem = (e) => {
-    setFiltroOrigem(e.target.value);
-    setPaginaAtual(1);
-  };
   const handleFiltroBusca = (e) => {
     setFiltroBusca(e.target.value);
     setPaginaAtual(1);
   };
   const handleLimpar = () => {
-    setFiltroOrigem("todos");
     setFiltroBusca("");
     setPaginaAtual(1);
   };
@@ -788,38 +480,11 @@ const TabelaMovimentacoes = ({ movimentacoes, loadingMov }) => {
           }}
           sx={{ width: 280 }}
         />
-        <FormControl size="small" sx={{ minWidth: 160 }}>
-          <InputLabel sx={{ fontSize: "0.78rem" }}>Origem</InputLabel>
-          <Select
-            value={filtroOrigem}
-            onChange={handleFiltroOrigem}
-            label="Origem"
-            sx={{ fontSize: "0.78rem" }}
-          >
-            <MenuItem value="todos" sx={{ fontSize: "0.78rem" }}>
-              Todos
-            </MenuItem>
-            <MenuItem value="REAGENTE" sx={{ fontSize: "0.78rem" }}>
-              Reagentes
-            </MenuItem>
-            <MenuItem value="EQUIPAMENTO" sx={{ fontSize: "0.78rem" }}>
-              Equipamentos
-            </MenuItem>
-            <MenuItem value="RESIDUO" sx={{ fontSize: "0.78rem" }}>
-              Resíduos
-            </MenuItem>
-          </Select>
-        </FormControl>
         <Button
           size="small"
           variant="outlined"
           onClick={handleLimpar}
-          sx={{
-            borderColor: "#4CAF50",
-            color: "#4CAF50",
-            fontSize: "0.72rem",
-            textTransform: "none",
-          }}
+          sx={{ borderColor: "#4CAF50", color: "#4CAF50", fontSize: "0.72rem", textTransform: "none" }}
         >
           Limpar
         </Button>
@@ -860,35 +525,23 @@ const TabelaMovimentacoes = ({ movimentacoes, loadingMov }) => {
               {itensPagina.map((mov, index) => (
                 <TableRow key={index} hover>
                   <TableCell sx={{ whiteSpace: "nowrap", fontSize: "0.8rem" }}>
-                    {mov.dataMovimentacao
-                      ? new Date(mov.dataMovimentacao).toLocaleString("pt-BR")
-                      : "-"}
-                  </TableCell>
-                  <TableCell>
-                    <Chip
-                      label={mov.origem}
-                      size="small"
-                      color={
-                        mov.origem === "EQUIPAMENTO"
-                          ? "warning"
-                          : mov.origem === "REAGENTE"
-                            ? "primary"
-                            : "secondary"
-                      }
-                      variant="outlined"
-                      sx={{ fontSize: "0.7rem" }}
-                    />
+                    {formatarDataHora(mov.dataMovimentacao)}
                   </TableCell>
                   <TableCell sx={{ fontSize: "0.8rem" }}>
                     {mov.nome ?? "-"}
                   </TableCell>
                   <TableCell>
                     <Chip
-                      label={tipoLabel[mov.tipo] ?? mov.tipo}
+                      label={tipoLabel[mov.tipoMovimentacao] ?? mov.tipoMovimentacao}
                       size="small"
-                      color={tipoChipColor[mov.tipo] ?? "default"}
+                      color={tipoChipColor[mov.tipoMovimentacao] ?? "default"}
                       sx={{ fontSize: "0.7rem" }}
                     />
+                  </TableCell>
+                  <TableCell sx={{ fontSize: "0.8rem" }}>
+                    {mov.quantidadeAlterada != null
+                      ? `${mov.quantidadeAlterada} ${mov.unidadeReagente ?? ""}`
+                      : "-"}
                   </TableCell>
                   <TableCell sx={{ fontSize: "0.8rem" }}>
                     {mov.motivo ?? "-"}
@@ -921,61 +574,51 @@ const TabelaMovimentacoes = ({ movimentacoes, loadingMov }) => {
 /* ======================================================
    MAIN
 ====================================================== */
+const CHAVES = ["reagentes", "equipamentos"];
+
+const SERVICE_POR_ABA = {
+  reagentes: getInventarioReagentes,
+  equipamentos: getInventarioEquipamentos,
+};
+
+const COLUNAS_POR_ABA = {
+  reagentes: colunasReagentes,
+  equipamentos: colunasEquipamentos,
+};
+
 export default function Inventario() {
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [abaAtiva, setAbaAtiva] = useState(0);
+  const [abaAtiva, setAbaAtiva] = useState(0); // 0 = reagentes, 1 = equipamentos, 2 = movimentações
   const [loading, setLoading] = useState(true);
   const [loadingMov, setLoadingMov] = useState(true);
   const [filtrosVisiveis, setFiltrosVisiveis] = useState(true);
   const [filtros, setFiltros] = useState(filtrosIniciais);
   const [movimentacoes, setMovimentacoes] = useState([]);
   const [resumo, setResumo] = useState(null);
+  const [conferenciasResumo, setConferenciasResumo] = useState(null);
+  const [conferenciaReagente, setConferenciaReagente] = useState(null);
+  const [frascosDetalheReagente, setFrascosDetalheReagente] = useState(null);
 
   const [dados, setDados] = useState({
     reagentes: { content: [], totalElements: 0, totalPages: 0 },
-    frascos: { content: [], totalElements: 0, totalPages: 0 },
     equipamentos: { content: [], totalElements: 0, totalPages: 0 },
-    residuos: { content: [], totalElements: 0, totalPages: 0 },
   });
-
-  const [paginas, setPaginas] = useState({
-    reagentes: 1,
-    frascos: 1,
-    equipamentos: 1,
-    residuos: 1,
-  });
+  const [paginas, setPaginas] = useState({ reagentes: 1, equipamentos: 1 });
   const [ordenacao, setOrdenacao] = useState({
     reagentes: { sort: "nome", direction: "asc" },
-    frascos: { sort: "nome", direction: "asc" },
     equipamentos: { sort: "nome", direction: "asc" },
-    residuos: { sort: "nome", direction: "asc" },
   });
 
-  const chaves = ["reagentes", "frascos", "equipamentos", "residuos"];
-  const isAbaMovimentacoes = abaAtiva === 4;
-  const chaveAtiva = chaves[abaAtiva] ?? null;
+  const isAbaMovimentacoes = abaAtiva === 2;
+  const isAbaConferencias = abaAtiva === 3;
+  const chaveAtiva = CHAVES[abaAtiva] ?? null;
 
-  const servicePorAba = {
-    reagentes: getInventarioReagentes,
-    frascos: getInventarioFrascos,
-    equipamentos: getInventarioEquipamentos,
-    residuos: getInventarioResiduos,
-  };
-
-  const toggleDrawer = () => setDrawerOpen((prev) => !prev);
-
-  const carregarAba = async (
-    chave,
-    page = 1,
-    sort = null,
-    direction = null,
-  ) => {
+  const carregarAba = async (chave, page = 1, sort = null, direction = null) => {
     setLoading(true);
     try {
       const ord = ordenacao[chave];
       const s = sort ?? ord.sort;
       const d = direction ?? ord.direction;
-      const resultado = await servicePorAba[chave](page - 1, PAGE_SIZE, s, d);
+      const resultado = await SERVICE_POR_ABA[chave](page - 1, PAGE_SIZE, s, d);
       setDados((prev) => ({ ...prev, [chave]: resultado }));
     } catch (error) {
       console.error(`Erro ao carregar ${chave}:`, error);
@@ -987,35 +630,15 @@ export default function Inventario() {
   const carregarMovimentacoes = async () => {
     setLoadingMov(true);
     try {
-      const [movEquip, movResid, movReag] = await Promise.all([
-        getMovimentacoesEquipamentos(),
-        getMovimentacoesResiduos(),
-        getMovimentacoesReagentes(),
-      ]);
-      const equipFormatadas = (movEquip ?? []).map((m) => ({
+      const movReag = await getMovimentacoesReagentes();
+      const formatadas = (movReag ?? []).map((m) => ({
         ...m,
-        origem: "EQUIPAMENTO",
-        nome: m.equipamentoNome,
-      }));
-      const residFormatadas = (movResid ?? []).map((m) => ({
-        ...m,
-        origem: "RESIDUO",
-        nome: m.residuoNome,
-      }));
-      const reagFormatadas = (movReag ?? []).map((m) => ({
-        ...m,
-        origem: "REAGENTE",
         nome: m.nomeReagente,
-        registradoPor: m.cadastradoPor ?? "-",
+        registradoPor: m.registradoPor ?? "-",
       }));
-      const todas = [
-        ...equipFormatadas,
-        ...residFormatadas,
-        ...reagFormatadas,
-      ].sort(
-        (a, b) => new Date(b.dataMovimentacao) - new Date(a.dataMovimentacao),
+      setMovimentacoes(
+        formatadas.sort((a, b) => new Date(b.dataMovimentacao) - new Date(a.dataMovimentacao))
       );
-      setMovimentacoes(todas);
     } catch (error) {
       console.error("Erro ao carregar movimentações:", error);
     } finally {
@@ -1032,10 +655,21 @@ export default function Inventario() {
     }
   };
 
+  const carregarConferenciasResumo = async () => {
+    try {
+      const data = await getDashboardConferencias();
+      setConferenciasResumo(data);
+    } catch (error) {
+      console.error("Erro ao carregar resumo de conferências:", error);
+    }
+  };
+
   useEffect(() => {
-    chaves.forEach((chave) => carregarAba(chave, 1));
+    CHAVES.forEach((chave) => carregarAba(chave, 1));
     carregarMovimentacoes();
     carregarResumo();
+    carregarConferenciasResumo();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handlePaginaChange = (_, novaPagina) => {
@@ -1045,8 +679,8 @@ export default function Inventario() {
   };
 
   const handleFiltroChange = (e) => {
-    const { name, value } = e.target;
     if (!chaveAtiva) return;
+    const { name, value } = e.target;
     setFiltros((prev) => ({
       ...prev,
       [chaveAtiva]: { ...prev[chaveAtiva], [name]: value },
@@ -1055,21 +689,14 @@ export default function Inventario() {
 
   const handleLimparFiltros = () => {
     if (!chaveAtiva) return;
-    setFiltros((prev) => ({
-      ...prev,
-      [chaveAtiva]: filtrosIniciais[chaveAtiva],
-    }));
+    setFiltros((prev) => ({ ...prev, [chaveAtiva]: filtrosIniciais[chaveAtiva] }));
   };
 
   const handleSort = (key) => {
     if (!chaveAtiva) return;
     const atual = ordenacao[chaveAtiva];
-    const newDirection =
-      atual.sort === key && atual.direction === "asc" ? "desc" : "asc";
-    setOrdenacao((prev) => ({
-      ...prev,
-      [chaveAtiva]: { sort: key, direction: newDirection },
-    }));
+    const newDirection = atual.sort === key && atual.direction === "asc" ? "desc" : "asc";
+    setOrdenacao((prev) => ({ ...prev, [chaveAtiva]: { sort: key, direction: newDirection } }));
     setPaginas((prev) => ({ ...prev, [chaveAtiva]: 1 }));
     carregarAba(chaveAtiva, 1, key, newDirection);
   };
@@ -1077,101 +704,112 @@ export default function Inventario() {
   const aplicarFiltros = (itens) => {
     if (!chaveAtiva) return itens;
     const f = filtros[chaveAtiva];
-    return itens.filter((item) => {
-      const nomeOk =
-        !f.nome || item.nome?.toLowerCase().includes(f.nome.toLowerCase());
-      const statusOk = !f.status || item.status === f.status;
-      const tipoOk =
-        !f.tipo ||
-        item.status === f.tipo ||
-        item.descricao?.toLowerCase().includes(f.tipo.toLowerCase());
-      const controladoOk =
-        !f.controlado ||
-        (f.controlado === "sim" && item.descricao?.includes("controlado")) ||
-        f.controlado === "nao";
-      return nomeOk && statusOk && tipoOk && controladoOk;
-    });
+    if (chaveAtiva === "reagentes") {
+      return itens.filter((item) => {
+        const nomeOk = !f.nome || item.nome?.toLowerCase().includes(f.nome.toLowerCase());
+        const tipoOk = !f.tipo || item.status === f.tipo;
+        const controladoOk =
+          !f.controlado ||
+          (f.controlado === "sim" && item.descricao?.includes("controlado")) ||
+          f.controlado === "nao";
+        return nomeOk && tipoOk && controladoOk;
+      });
+    }
+    if (chaveAtiva === "equipamentos") {
+      return itens.filter((item) => {
+        const nomeOk = !f.nome || item.nome?.toLowerCase().includes(f.nome.toLowerCase());
+        const statusOk = !f.status || item.status === f.status;
+        return nomeOk && statusOk;
+      });
+    }
+    return itens;
   };
 
-  const itensFiltrados = chaveAtiva
-    ? aplicarFiltros(dados[chaveAtiva].content)
-    : [];
+  const itensFiltrados = chaveAtiva ? aplicarFiltros(dados[chaveAtiva].content) : [];
 
-  const abas = [
-    {
-      label: `Reagentes (${dados.reagentes.totalElements})`,
-      icon: <ScienceIcon fontSize="small" />,
-    },
-    {
-      label: `Frascos (${dados.frascos.totalElements})`,
-      icon: <Inventory2Icon fontSize="small" />,
-    },
-    {
-      label: `Equipamentos (${dados.equipamentos.totalElements})`,
-      icon: <BuildIcon fontSize="small" />,
-    },
-    {
-      label: `Resíduos (${dados.residuos.totalElements})`,
-      icon: <DeleteIcon fontSize="small" />,
-    },
-    {
-      label: `Movimentações (${movimentacoes.length})`,
-      icon: <HistoryIcon fontSize="small" />,
-    },
-  ];
-
-  const colunasAba = [
-    colunasReagentes,
-    colunasFrascos,
-    colunasEquipamentos,
-    colunasResiduos,
-  ];
+  const colunasComAcoes =
+    chaveAtiva === "reagentes"
+      ? [
+          ...colunasReagentes,
+          {
+            key: "frascos",
+            label: "Frascos",
+            ordenavel: false,
+            render: (item) => (
+              <Button
+                size="small"
+                variant="outlined"
+                startIcon={<VisibilityOutlinedIcon fontSize="small" />}
+                onClick={() => setFrascosDetalheReagente(item)}
+                sx={{
+                  textTransform: "none",
+                  fontWeight: "bold",
+                  whiteSpace: "nowrap",
+                  color: "#2E7D32",
+                  borderColor: "#4CAF50",
+                  "&:hover": { borderColor: "#388E3C", bgcolor: "#E8F5E9" },
+                }}
+              >
+                Detalhes
+              </Button>
+            ),
+          },
+          {
+            key: "acoes",
+            label: "Ações",
+            ordenavel: false,
+            render: (item) => (
+              <Button
+                size="small"
+                variant="contained"
+                startIcon={<FactCheckIcon fontSize="small" />}
+                onClick={() => setConferenciaReagente(item)}
+                sx={{
+                  textTransform: "none",
+                  fontWeight: "bold",
+                  whiteSpace: "nowrap",
+                  bgcolor: "#4CAF50",
+                  boxShadow: 2,
+                  "&:hover": { bgcolor: "#388E3C" },
+                }}
+              >
+                Conferência
+              </Button>
+            ),
+          },
+        ]
+      : chaveAtiva
+      ? COLUNAS_POR_ABA[chaveAtiva]
+      : [];
 
   const renderFiltros = () => {
+    if (!chaveAtiva) return null;
     const props = {
       filtros: filtros[chaveAtiva],
       onChange: handleFiltroChange,
       onLimpar: handleLimparFiltros,
     };
-    switch (chaveAtiva) {
-      case "reagentes":
-        return <FiltrosReagentes {...props} />;
-      case "frascos":
-        return <FiltrosFrascos {...props} />;
-      case "equipamentos":
-        return <FiltrosEquipamentos {...props} />;
-      case "residuos":
-        return <FiltrosResiduos {...props} />;
-      default:
-        return null;
-    }
+    if (chaveAtiva === "reagentes") return <FiltrosReagentes {...props} />;
+    if (chaveAtiva === "equipamentos") return <FiltrosEquipamentos {...props} />;
+    return null;
   };
 
   return (
-    <>
-      <AppBar position="fixed" sx={{ bgcolor: "#4CAF50" }}>
-        <Toolbar>
-          <IconButton edge="start" color="inherit" onClick={toggleDrawer}>
-            <MenuIcon />
-          </IconButton>
-          <Typography variant="h6">Inventário Geral</Typography>
-        </Toolbar>
-      </AppBar>
-
-      <SideBar drawerOpen={drawerOpen} toggleDrawer={toggleDrawer} />
-
-      <Box sx={{ p: 3, pt: 10, bgcolor: "#f5f5f5", minHeight: "100vh" }}>
+    <PageLayout
+      title="Inventário Geral"
+      contentSx={{ bgcolor: "#f5f5f5", minHeight: "100vh" }}
+    >
         {/* HEADER */}
         <Box mb={3}>
           <Typography variant="h4" fontWeight="bold">
             Inventário Geral
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Visão consolidada de todos os ativos do laboratório
+            Visão consolidada de reagentes e equipamentos do laboratório
           </Typography>
         </Box>
 
-        {/* ABA CARDS — blocos clicáveis que selecionam a aba */}
+        {/* KPI CARDS */}
         <Grid container spacing={2} mb={3}>
           <Grid item xs={12} sm={6} md={3}>
             <AbaCard
@@ -1182,44 +820,10 @@ export default function Inventario() {
               ativo={abaAtiva === 0}
               onClick={() => setAbaAtiva(0)}
               alertas={[
-                {
-                  label: "Vencidos",
-                  valor: resumo?.reagentesVencidos,
-                  cor: "error",
-                },
-                {
-                  label: "Próx. vcto",
-                  valor: resumo?.reagentesProximosVencimento,
-                  cor: "warning",
-                },
-                {
-                  label: "Controlados",
-                  valor: resumo?.reagentesControlados,
-                  cor: "secondary",
-                },
-              ]}
-            />
-          </Grid>
-          <Grid item xs={12} sm={6} md={3}>
-            <AbaCard
-              title="Frascos"
-              icon={<Inventory2Icon fontSize="large" />}
-              color="#2196F3"
-              total={resumo?.totalFrascos ?? dados.frascos.totalElements}
-              ativo={abaAtiva === 1}
-              onClick={() => setAbaAtiva(1)}
-              alertas={[
-                {
-                  label: "Cheios",
-                  valor: resumo?.frascosCheios,
-                  cor: "success",
-                },
-                {
-                  label: "Em uso",
-                  valor: resumo?.frascosEmUso,
-                  cor: "warning",
-                },
-                { label: "Vazios", valor: resumo?.frascosVazios, cor: "error" },
+                { label: "Vencidos", valor: resumo?.reagentesVencidos, cor: "error" },
+                { label: "Vencendo nos próximos 30 dias", valor: resumo?.reagentesProximosVencimento, cor: "warning" },
+                { label: "Estoque baixo", valor: resumo?.reagentesEstoqueBaixo, cor: "error" },
+                { label: "Controlados", valor: resumo?.reagentesControlados, cor: "secondary" },
               ]}
             />
           </Grid>
@@ -1228,54 +832,13 @@ export default function Inventario() {
               title="Equipamentos"
               icon={<BuildIcon fontSize="large" />}
               color="#FF9800"
-              total={
-                resumo?.totalEquipamentos ?? dados.equipamentos.totalElements
-              }
-              ativo={abaAtiva === 2}
-              onClick={() => setAbaAtiva(2)}
+              total={resumo?.totalEquipamentos ?? dados.equipamentos.totalElements}
+              ativo={abaAtiva === 1}
+              onClick={() => setAbaAtiva(1)}
               alertas={[
-                {
-                  label: "Ativos",
-                  valor: resumo?.equipamentosAtivos,
-                  cor: "success",
-                },
-                {
-                  label: "Manutenção",
-                  valor: resumo?.equipamentosEmManutencao,
-                  cor: "warning",
-                },
-                {
-                  label: "Inativos",
-                  valor: resumo?.equipamentosInativos,
-                  cor: "error",
-                },
-              ]}
-            />
-          </Grid>
-          <Grid item xs={12} sm={6} md={3}>
-            <AbaCard
-              title="Resíduos"
-              icon={<DeleteIcon fontSize="large" />}
-              color="#9C27B0"
-              total={resumo?.totalResiduos ?? dados.residuos.totalElements}
-              ativo={abaAtiva === 3}
-              onClick={() => setAbaAtiva(3)}
-              alertas={[
-                {
-                  label: "Em estoque",
-                  valor: resumo?.residuosEmEstoque,
-                  cor: "info",
-                },
-                {
-                  label: "Tratados",
-                  valor: resumo?.residuosTratados,
-                  cor: "success",
-                },
-                {
-                  label: "Descartados",
-                  valor: resumo?.residuosDescartados,
-                  cor: "default",
-                },
+                { label: "Ativos", valor: resumo?.equipamentosAtivos, cor: "success" },
+                { label: "Manutenção", valor: resumo?.equipamentosEmManutencao, cor: "warning" },
+                { label: "Inativos", valor: resumo?.equipamentosInativos, cor: "error" },
               ]}
             />
           </Grid>
@@ -1285,41 +848,44 @@ export default function Inventario() {
               icon={<HistoryIcon fontSize="large" />}
               color="#607D8B"
               total={null}
-              ativo={abaAtiva === 4}
-              onClick={() => setAbaAtiva(4)}
+              ativo={abaAtiva === 2}
+              onClick={() => setAbaAtiva(2)}
               alertas={[
+                { label: "Hoje", valor: resumo?.movimentacoesHoje, cor: "primary" },
+                { label: "7 dias", valor: resumo?.movimentacoes7Dias, cor: "info" },
+                { label: "30 dias", valor: resumo?.movimentacoes30Dias, cor: "default" },
+              ]}
+            />
+          </Grid>
+          <Grid item xs={12} sm={6} md={3}>
+            <AbaCard
+              title="Conferências"
+              icon={<AssessmentIcon fontSize="large" />}
+              color="#9C27B0"
+              total={conferenciasResumo?.totalConferencias ?? 0}
+              ativo={abaAtiva === 3}
+              onClick={() => setAbaAtiva(3)}
+              alertas={[
+                { label: "Divergências", valor: conferenciasResumo?.totalDivergencias, cor: "warning" },
                 {
-                  label: "Hoje",
-                  valor: resumo?.movimentacoesHoje,
-                  cor: "primary",
-                },
-                {
-                  label: "7 dias",
-                  valor: resumo?.movimentacoes7Dias,
-                  cor: "info",
-                },
-                {
-                  label: "30 dias",
-                  valor: resumo?.movimentacoes30Dias,
-                  cor: "default",
+                  label: "Acurácia (%)",
+                  valor: conferenciasResumo ? Math.round(conferenciasResumo.taxaAcuracia) : undefined,
+                  cor: "success",
                 },
               ]}
             />
           </Grid>
         </Grid>
 
-        {/* TABELAS */}
+        {/* CONTEÚDO */}
         <Card>
           <CardContent>
-            {/* ABA DE MOVIMENTAÇÕES */}
             {isAbaMovimentacoes ? (
-              <TabelaMovimentacoes
-                movimentacoes={movimentacoes}
-                loadingMov={loadingMov}
-              />
+              <TabelaMovimentacoes movimentacoes={movimentacoes} loadingMov={loadingMov} />
+            ) : isAbaConferencias ? (
+              <PainelConferencias />
             ) : (
               <>
-                {/* BOTÃO MOSTRAR/OCULTAR FILTROS */}
                 <Box display="flex" justifyContent="flex-end" mb={1}>
                   <Button
                     size="small"
@@ -1331,22 +897,12 @@ export default function Inventario() {
                   </Button>
                 </Box>
 
-                {/* FILTROS INLINE */}
                 <Collapse in={filtrosVisiveis}>
-                  <Box
-                    sx={{
-                      bgcolor: "#f9f9f9",
-                      border: "1px solid #e0e0e0",
-                      borderRadius: 2,
-                      p: 2,
-                      mb: 2,
-                    }}
-                  >
+                  <Box sx={{ bgcolor: "#f9f9f9", border: "1px solid #e0e0e0", borderRadius: 2, p: 2, mb: 2 }}>
                     {renderFiltros()}
                   </Box>
                 </Collapse>
 
-                {/* TABELA */}
                 {loading ? (
                   <Box display="flex" justifyContent="center" p={4}>
                     <CircularProgress sx={{ color: "#4CAF50" }} />
@@ -1354,16 +910,13 @@ export default function Inventario() {
                 ) : (
                   <TabelaInventario
                     itens={itensFiltrados}
-                    colunas={colunasAba[abaAtiva]}
+                    colunas={colunasComAcoes}
                     sortKey={chaveAtiva ? ordenacao[chaveAtiva].sort : "nome"}
-                    sortDir={
-                      chaveAtiva ? ordenacao[chaveAtiva].direction : "asc"
-                    }
+                    sortDir={chaveAtiva ? ordenacao[chaveAtiva].direction : "asc"}
                     onSort={handleSort}
                   />
                 )}
 
-                {/* PAGINAÇÃO */}
                 {!loading && chaveAtiva && dados[chaveAtiva].totalPages > 1 && (
                   <Box display="flex" justifyContent="center" mt={3}>
                     <Pagination
@@ -1379,7 +932,29 @@ export default function Inventario() {
             )}
           </CardContent>
         </Card>
-      </Box>
-    </>
+
+        <ConferenciaEstoqueDialog
+          open={!!conferenciaReagente}
+          reagente={conferenciaReagente}
+          onClose={() => setConferenciaReagente(null)}
+          onSuccess={() => {
+            carregarAba("reagentes", paginas.reagentes);
+            carregarMovimentacoes();
+            carregarResumo();
+            carregarConferenciasResumo();
+          }}
+        />
+
+        <FrascosDetalheDialog
+          open={!!frascosDetalheReagente}
+          reagente={frascosDetalheReagente}
+          onClose={() => setFrascosDetalheReagente(null)}
+          onFrascoAjustado={() => {
+            carregarAba("reagentes", paginas.reagentes);
+            carregarMovimentacoes();
+            carregarResumo();
+          }}
+        />
+    </PageLayout>
   );
 }

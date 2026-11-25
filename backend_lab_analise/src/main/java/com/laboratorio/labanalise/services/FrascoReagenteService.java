@@ -1,5 +1,6 @@
 package com.laboratorio.labanalise.services;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -84,6 +85,20 @@ public class FrascoReagenteService {
 
     public List<FrascoReagente> listarTodos() {
         return repository.findAll();
+    }
+
+    public List<FrascoReagente> listarPorReagenteId(Long reagenteId) {
+        return repository.findByReagenteId(reagenteId);
+    }
+
+    private static final List<StatusFrasco> STATUS_COM_ESTOQUE = List.of(StatusFrasco.CHEIO, StatusFrasco.EM_USO);
+
+    public long contarReagentesComFrascoVencido(LocalDate hoje) {
+        return repository.contarReagentesComFrascoVencido(hoje, STATUS_COM_ESTOQUE);
+    }
+
+    public long contarReagentesComFrascoProximoVencimento(LocalDate hoje, LocalDate limite) {
+        return repository.contarReagentesComFrascoProximoVencimento(hoje, limite, STATUS_COM_ESTOQUE);
     }
 
     public void validarQuantidadeDisponivel(Reagente reagente, Double quantidade) {

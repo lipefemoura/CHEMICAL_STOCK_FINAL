@@ -14,7 +14,7 @@ const EquipamentoDetailOverlay = ({ open, onClose, equipamento }) => {
         });
 
         const labelWidth = 60;
-        const labelHeight = 70;
+        const labelHeight = 80;
         const margin = 5;
         let x = margin;
         let y = margin;
@@ -39,12 +39,44 @@ const EquipamentoDetailOverlay = ({ open, onClose, equipamento }) => {
                 { label: 'ID', value: equipamento.id?.toString() || 'N/A' },
                 { label: 'Fabricante', value: equipamento.fabricante || 'N/A' },
                 { label: 'Modelo', value: equipamento.modelo || 'N/A' },
+                { label: 'Patrimônio', value: equipamento.numeroPatrimonio || 'N/A' },
                 { label: 'Data Cadastro', value: equipamento.dataCadastro || 'N/A' }
             ];
 
+            const baseFontSize = 10;
+            const minFontSize = 6;
+            const availableWidth = labelWidth - 10; // 5mm de margem de cada lado
+            const gap = 3; // espaço mínimo entre rótulo e valor
+
             fields.forEach((field, index) => {
-                doc.text(field.label + ':', x + 5, y + 20 + (index * 10));
-                doc.text(field.value, x + labelWidth - 5, y + 20 + (index * 10), { align: 'right' });
+                const rowY = y + 20 + (index * 10);
+                const labelText = field.label + ':';
+                let value = field.value;
+
+                let fontSize = baseFontSize;
+                doc.setFontSize(fontSize);
+                let labelW = doc.getTextWidth(labelText);
+
+                while (
+                    fontSize > minFontSize &&
+                    labelW + doc.getTextWidth(value) + gap > availableWidth
+                ) {
+                    fontSize -= 1;
+                    doc.setFontSize(fontSize);
+                    labelW = doc.getTextWidth(labelText);
+                }
+
+                while (
+                    value.length > 1 &&
+                    labelW + doc.getTextWidth(value + '…') + gap > availableWidth
+                ) {
+                    value = value.slice(0, -1);
+                }
+                if (value !== field.value) value += '…';
+
+                doc.text(labelText, x + 5, rowY);
+                doc.text(value, x + labelWidth - 5, rowY, { align: 'right' });
+                doc.setFontSize(baseFontSize);
             });
 
             doc.setDrawColor(255, 255, 255);
@@ -102,6 +134,9 @@ const EquipamentoDetailOverlay = ({ open, onClose, equipamento }) => {
                 </Typography>
                 <Typography variant="body1">
                     <strong>Número de Série:</strong> {equipamento.numeroSerie || 'N/A'}
+                </Typography>
+                <Typography variant="body1">
+                    <strong>Número de Patrimônio:</strong> {equipamento.numeroPatrimonio || 'N/A'}
                 </Typography>
                 <Typography variant="body1">
                     <strong>Data de Cadastro:</strong> {equipamento.dataCadastro || 'N/A'}
