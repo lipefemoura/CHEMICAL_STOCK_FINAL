@@ -1,6 +1,7 @@
 import React from "react";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 
+import { AuthProvider } from "./context/AuthContext";
 import PrivateRoute from "./routes/PrivateRoute";
 
 import Home from "./pages/Home";
@@ -53,11 +54,14 @@ import ReservaPublicPage from "./pages/Login/ReservaPublicPage";
 import AprovacaoReservaPage from "./pages/Login/AprovarReservaLab";
 
 import Inventario from "./pages/inventario/Inventario";
+import RegistrarEmprestimo from "./pages/emprestimo/RegistrarEmprestimo";
+import EmprestimosLista from "./pages/emprestimo/EmprestimosLista";
 
 function App() {
   return (
-    <Router>
-      <Routes>
+    <AuthProvider>
+      <Router>
+        <Routes>
         {/* Rotas públicas */}
         <Route path="/loginPage" element={<LoginPage />} />
         <Route path="/" element={<LoginPage />} />
@@ -68,6 +72,7 @@ function App() {
         />
 
         <Route path="/reservaPublicPage" element={<ReservaPublicPage />} />
+
 
         <Route path="/ReagenteCadastro" element={<ReagenteCadastro />} />
 
@@ -150,15 +155,6 @@ function App() {
           element={
             <PrivateRoute>
               <Estoque />
-            </PrivateRoute>
-          }
-        />
-
-        <Route
-          path="/perfil"
-          element={
-            <PrivateRoute>
-              <Perfil />
             </PrivateRoute>
           }
         />
@@ -344,15 +340,6 @@ function App() {
         />
 
         <Route
-          path="/perfil"
-          element={
-            <PrivateRoute>
-              <Perfil />
-            </PrivateRoute>
-          }
-        />
-
-        <Route
           path="/inventario"
           element={
             <PrivateRoute>
@@ -360,8 +347,27 @@ function App() {
             </PrivateRoute>
           }
         />
+
+        <Route
+          path="/emprestimos"
+          element={
+            <PrivateRoute>
+              <EmprestimosLista />
+            </PrivateRoute>
+          }
+        />
+
+        <Route
+          path="/emprestimos/registrar"
+          element={
+            <PrivateRoute>
+              <RegistrarEmprestimo />
+            </PrivateRoute>
+          }
+        />
       </Routes>
-    </Router>
+      </Router>
+    </AuthProvider>
   );
 }
 

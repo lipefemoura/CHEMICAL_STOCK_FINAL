@@ -4,6 +4,7 @@ import AnalitoCadastro from "../cadastro/AnalitoCadastro";
 import MatrizCadastro from "../cadastro/MatrizCadastro";
 import SelectAnaliseDaAmostra from "./SelectAnaliseDaAmostra";
 import { getUsuarioLogado } from "../../services/usuarioService";
+import { useAuth } from "../../context/AuthContext";
 
 import {
   ExpandLess,
@@ -22,6 +23,7 @@ import {
   FolderCopy as FolderCopyIcon,
   Dashboard as DashboardIcon,
   Build as BuildIcon,
+  AssignmentReturn as AssignmentReturnIcon,
 } from "@mui/icons-material";
 import LogoutIcon from "@mui/icons-material/Logout";
 
@@ -53,6 +55,7 @@ const SideBar = ({ drawerOpen, toggleDrawer }) => {
   const [selectedItem, setSelectedItem] = useState("/");
   const [usuario, setUsuario] = useState(null);
   const navigate = useNavigate();
+  const { logout } = useAuth();
 
   useEffect(() => {
     async function carregarUsuario() {
@@ -85,21 +88,6 @@ const SideBar = ({ drawerOpen, toggleDrawer }) => {
   return (
     <>
       {/* =====================
-          OVERLAY — fecha ao clicar fora
-      ===================== */}
-      {drawerOpen && (
-        <Box
-          onClick={toggleDrawer}
-          sx={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 1049,
-            bgcolor: "transparent",
-          }}
-        />
-      )}
-
-      {/* =====================
           DRAWER EXPANDIDO
       ===================== */}
       <Drawer
@@ -107,8 +95,6 @@ const SideBar = ({ drawerOpen, toggleDrawer }) => {
         anchor="left"
         open={drawerOpen}
         sx={{
-          width: DRAWER_WIDTH,
-          flexShrink: 0,
           "& .MuiDrawer-paper": {
             width: DRAWER_WIDTH,
             boxSizing: "border-box",
@@ -192,6 +178,20 @@ const SideBar = ({ drawerOpen, toggleDrawer }) => {
               <InventoryIcon sx={iconSx} />
             </ListItemIcon>
             <ListItemText primary="Inventário" />
+          </ListItem>
+
+          {/* EMPRÉSTIMOS */}
+          <ListItem
+            button
+            component={Link}
+            to="/emprestimos"
+            onClick={() => setSelectedItem("/emprestimos")}
+            sx={itemSx("/emprestimos")}
+          >
+            <ListItemIcon>
+              <AssignmentReturnIcon sx={iconSx} />
+            </ListItemIcon>
+            <ListItemText primary="Empréstimos" />
           </ListItem>
 
           {/* ORDEM DE SERVIÇO */}
@@ -484,7 +484,7 @@ const SideBar = ({ drawerOpen, toggleDrawer }) => {
           <ListItem
             button
             onClick={() => {
-              localStorage.removeItem("token");
+              logout();
               navigate("/loginPage");
             }}
             sx={{ color: "white", "&:hover": { bgcolor: "#2E7D32" } }}
@@ -533,6 +533,11 @@ const SideBar = ({ drawerOpen, toggleDrawer }) => {
               <InventoryIcon />
             </IconButton>
           </Tooltip>
+          <Tooltip title="Empréstimos" placement="right">
+            <IconButton sx={iconSx} onClick={() => navigate("/emprestimos")}>
+              <AssignmentReturnIcon />
+            </IconButton>
+          </Tooltip>
           <Tooltip title="Ordem de Serviço" placement="right">
             <IconButton sx={iconSx} onClick={() => navigate("/contratoLista")}>
               <FolderCopyIcon />
@@ -576,7 +581,7 @@ const SideBar = ({ drawerOpen, toggleDrawer }) => {
               <IconButton
                 sx={iconSx}
                 onClick={() => {
-                  localStorage.removeItem("token");
+                  logout();
                   navigate("/loginPage");
                 }}
               >
@@ -586,6 +591,18 @@ const SideBar = ({ drawerOpen, toggleDrawer }) => {
           </Box>
         </Box>
       )}
+
+      {/* Espaçador — reserva no layout o espaço que o sidebar (fixed) ocupa
+          visualmente, para quem usa <Box sx={{ display: 'flex' }}><SideBar />
+          <Main sx={{ flexGrow: 1 }} /></Box> não precisar compensar com
+          margem própria em cada página. */}
+      <Box
+        sx={{
+          width: drawerOpen ? DRAWER_WIDTH : MINI_WIDTH,
+          flexShrink: 0,
+          transition: "width 0.2s ease",
+        }}
+      />
     </>
   );
 };

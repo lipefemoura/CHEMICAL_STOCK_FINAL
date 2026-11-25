@@ -9,6 +9,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.EnableAspectJAutoProxy;
+import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.laboratorio.labanalise.model.Usuario;
@@ -19,7 +20,7 @@ import com.laboratorio.labanalise.services.UsuarioService;
 
 @SpringBootApplication
 @EnableAspectJAutoProxy
-
+@EnableScheduling
 public class LabanaliseApplication {
     public static void main(String[] args) {
         ConfigurableApplicationContext context = SpringApplication.run(LabanaliseApplication.class, args);
