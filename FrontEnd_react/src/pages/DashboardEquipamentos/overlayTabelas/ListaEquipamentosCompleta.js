@@ -23,7 +23,6 @@ const ListaEquipamentosCompleta = ({ onClose, onSave }) => {
 
   const carregarEquipamentos = async () => {
     try {
-      // ✅ URL corrigida: /equipamentos (com s)
       const endpoint =
         searchTerm.trim() === ""
           ? "/equipamentos"
@@ -37,7 +36,6 @@ const ListaEquipamentosCompleta = ({ onClose, onSave }) => {
 
   const handleConfirmDelete = async () => {
     try {
-      // ✅ DELETE com token via apiDelete
       await apiDelete(`/equipamentos/${selectedEquipamento.id}`);
       setFilteredEquipamentos((prev) =>
         prev.filter((e) => e.id !== selectedEquipamento.id),
@@ -131,7 +129,6 @@ const ListaEquipamentosCompleta = ({ onClose, onSave }) => {
                       (e.currentTarget.style.backgroundColor = "#fff")
                     }
                   >
-                    {/* ✅ Campos corrigidos: eq.nome, eq.modelo etc. */}
                     <td style={tdStyle}>{eq.nome}</td>
                     <td style={tdStyle}>{eq.modelo}</td>
                     <td style={tdStyle}>{eq.fabricante}</td>
