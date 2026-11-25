@@ -1,7 +1,13 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
-import axios from "axios";
+import {
+  aprovarUsuario,
+  getUsuarioPendente,
+  negarUsuario,
+} from "../../services/usuarioService";
 
+// Aberta pelo link do e-mail de nova conta. A rota exige login de
+// administrador (PrivateRoute requireAdmin), e as chamadas vão com o token.
 const AprovarUsuario = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -9,9 +15,9 @@ const AprovarUsuario = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    axios.get(`${process.env.REACT_APP_API_URL}/usuarios/pendentes/${id}`)
-      .then(response => {
-        setUsuario(response.data);
+    getUsuarioPendente(id)
+      .then((data) => {
+        setUsuario(data);
         setLoading(false);
       })
       .catch(() => {
@@ -21,19 +27,19 @@ const AprovarUsuario = () => {
   }, [id]);
 
   const handleAprovar = () => {
-    axios.put(`${process.env.REACT_APP_API_URL}/usuarios/aprovar/${id}`)
+    aprovarUsuario(id)
       .then(() => {
         alert("Usuário aprovado com sucesso!");
-        navigate("/loginPage"); // redireciona após aprovar
+        navigate("/home");
       })
       .catch(() => alert("Erro ao aprovar usuário."));
   };
 
   const handleNegar = () => {
-    axios.put(`${process.env.REACT_APP_API_URL}/usuarios/negar/${id}`)
+    negarUsuario(id)
       .then(() => {
         alert("Usuário negado com sucesso!");
-        navigate("/loginPage"); // redireciona após negar
+        navigate("/home");
       })
       .catch(() => alert("Erro ao negar usuário."));
   };

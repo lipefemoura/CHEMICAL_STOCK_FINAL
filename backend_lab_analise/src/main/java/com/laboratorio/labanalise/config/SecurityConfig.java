@@ -2,6 +2,7 @@ package com.laboratorio.labanalise.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -31,14 +32,16 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/error").permitAll()
                 .requestMatchers("/auth/**").permitAll()
-                .requestMatchers("/usuarios").permitAll() // cadastro público
-                .requestMatchers("/usuarios/aprovar/**").permitAll()
-                .requestMatchers("/usuarios/negar/**").permitAll()
-                .requestMatchers("/usuarios/pendentes/**").permitAll()
-.requestMatchers("/reserva-laboratorio", "/reserva-laboratorio/**").permitAll()
-                .requestMatchers("/equipamentos", "/equipamentos/**").permitAll()
+                // Rotas públicas: só o que a pessoa sem conta precisa fazer.
+                // Aprovar ou negar usuários e reservas exige login de
+                // administrador (@PreAuthorize nos controladores).
+                .requestMatchers(HttpMethod.POST, "/usuarios").permitAll() // cadastro de nova conta
+                .requestMatchers(HttpMethod.POST, "/reserva-laboratorio").permitAll() // pedido de reserva
+                .requestMatchers(HttpMethod.GET, "/reserva-laboratorio/naturezas-projeto").permitAll()
+                // A página pública de reserva lista os equipamentos; criar,
+                // alterar e excluir exige login.
+                .requestMatchers(HttpMethod.GET, "/equipamentos", "/equipamentos/**").permitAll()
                 .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
-                //.requestMatchers("/reagente/**").authenticated() // precisa de login
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtFilter, org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class);

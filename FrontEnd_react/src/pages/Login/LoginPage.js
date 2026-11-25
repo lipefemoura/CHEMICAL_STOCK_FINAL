@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import "../../css/login.css";
 import "@fortawesome/fontawesome-free/css/all.min.css";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import CadastroUsuario from "./CadastroUsuario";
 import { useAuth } from "../../context/AuthContext";
 
@@ -12,7 +12,10 @@ export default function LoginRegister() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
   const { login } = useAuth();
+  // Página que a pessoa tentou abrir antes do login (ex.: link de aprovação)
+  const destino = location.state?.from?.pathname || "/home";
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -35,7 +38,7 @@ export default function LoginRegister() {
 
       login(data);
 
-      navigate("/home");
+      navigate(destino, { replace: true });
     } catch (err) {
       setError(err.message || "Erro ao fazer login");
     } finally {

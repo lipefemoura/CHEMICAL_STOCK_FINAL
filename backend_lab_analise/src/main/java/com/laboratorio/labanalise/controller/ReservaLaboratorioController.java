@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -35,12 +36,16 @@ public class ReservaLaboratorioController {
     @Value("${app.email.admin}")
     private String emailAdmin;
 
+    // Pedir reserva é público (POST, liberado no SecurityConfig); consultar,
+    // aprovar, negar e excluir é do administrador.
     @GetMapping
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public List<ReservaLaboratorio> getAll() {
         return service.findAll();
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ReservaLaboratorio getById(@PathVariable Long id) {
         return service.findById(id);
     }
@@ -57,11 +62,13 @@ public class ReservaLaboratorioController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public void delete(@PathVariable Long id) {
         service.delete(id);
     }
 
     @PutMapping("/{id}/aprovar")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ReservaLaboratorio aprovarReserva(@PathVariable Long id) {
         ReservaLaboratorio reserva = service.findById(id);
         if (reserva != null) {
@@ -77,6 +84,7 @@ public class ReservaLaboratorioController {
     }
 
     @PutMapping("/{id}/negar")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ReservaLaboratorio negarReserva(@PathVariable Long id) {
         ReservaLaboratorio reserva = service.findById(id);
         if (reserva != null) {

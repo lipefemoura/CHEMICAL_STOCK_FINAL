@@ -65,13 +65,25 @@ function App() {
         {/* Rotas públicas */}
         <Route path="/loginPage" element={<LoginPage />} />
         <Route path="/" element={<LoginPage />} />
-        <Route path="/aprovar-usuario/:id" element={<AprovarUsuarios />} />
+        <Route path="/reservaPublicPage" element={<ReservaPublicPage />} />
+
+        {/* Links de aprovação enviados por e-mail: pedem login de administrador */}
+        <Route
+          path="/aprovar-usuario/:id"
+          element={
+            <PrivateRoute requireAdmin>
+              <AprovarUsuarios />
+            </PrivateRoute>
+          }
+        />
         <Route
           path="/reserva-laboratorio/:id"
-          element={<AprovacaoReservaPage />}
+          element={
+            <PrivateRoute requireAdmin>
+              <AprovacaoReservaPage />
+            </PrivateRoute>
+          }
         />
-
-        <Route path="/reservaPublicPage" element={<ReservaPublicPage />} />
 
 
         <Route path="/ReagenteCadastro" element={<ReagenteCadastro />} />

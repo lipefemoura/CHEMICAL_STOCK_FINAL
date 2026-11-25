@@ -73,6 +73,39 @@ describe("LoginPage", () => {
     );
   });
 
+  test("depois do login, volta para a página pedida antes (link de aprovação)", async () => {
+    global.fetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ ...RESPOSTA_REAL_DO_BACKEND, role: "ADMIN" }),
+    });
+
+    render(
+      <AuthProvider>
+        <MemoryRouter
+          initialEntries={[
+            { pathname: "/loginPage", state: { from: { pathname: "/aprovar-usuario/7" } } },
+          ]}
+        >
+          <Routes>
+            <Route path="/loginPage" element={<LoginPage />} />
+            <Route path="/aprovar-usuario/:id" element={<div>tela de aprovação</div>} />
+            <Route path="/home" element={<div>home autenticada</div>} />
+          </Routes>
+        </MemoryRouter>
+      </AuthProvider>
+    );
+
+    fireEvent.change(screen.getByPlaceholderText("Email"), {
+      target: { value: "admin@lab.com" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Senha"), {
+      target: { value: "123456" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /entrar/i }));
+
+    expect(await screen.findByText("tela de aprovação")).toBeInTheDocument();
+  });
+
   test("login com credenciais inválidas mostra erro e não grava sessão", async () => {
     global.fetch.mockResolvedValueOnce({
       ok: false,

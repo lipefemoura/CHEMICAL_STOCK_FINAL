@@ -42,6 +42,7 @@ public class UsuarioController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public List<UsuarioDTO> listarTodos() {
         return usuarioService.listarTodos();
     }
@@ -75,7 +76,10 @@ public class UsuarioController {
         return ResponseEntity.noContent().build();
     }
 
+    // Aprovar, negar e consultar contas pendentes: só administrador. O link
+    // do e-mail leva à tela de aprovação, que pede login antes.
     @PutMapping("/aprovar/{id}")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<String> aprovarUsuario(@PathVariable Long id) {
         Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
@@ -87,6 +91,7 @@ public class UsuarioController {
     }
 
     @PutMapping("/negar/{id}")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<String> negarUsuario(@PathVariable Long id) {
         Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
@@ -98,6 +103,7 @@ public class UsuarioController {
     }
 
     @GetMapping("/pendentes/{id}")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<UsuarioDTO> buscarUsuarioPendente(@PathVariable Long id) {
         return usuarioRepository.findById(id)
                 .filter(u -> u.getStatus() == StatusUsuario.PENDENTE)

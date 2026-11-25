@@ -30,8 +30,9 @@ export async function negarUsuario(id) {
   return apiPut(`${BASE_ENDPOINT}/negar/${id}`);
 }
 
-export async function getUsuariosPendentes() {
-  return apiGet(`${BASE_ENDPOINT}/pendentes`);
+// Conta aguardando aprovação (só administrador)
+export async function getUsuarioPendente(id) {
+  return apiGet(`${BASE_ENDPOINT}/pendentes/${id}`);
 }
 
 export async function getUsuarioLogado() {

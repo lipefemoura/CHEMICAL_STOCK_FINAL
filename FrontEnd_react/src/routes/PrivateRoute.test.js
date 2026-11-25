@@ -59,3 +59,56 @@ describe("PrivateRoute", () => {
     expect(screen.getByText("conteúdo protegido")).toBeInTheDocument();
   });
 });
+
+function renderRotaDeAdmin() {
+  return render(
+    <AuthProvider>
+      <MemoryRouter initialEntries={["/aprovar-usuario/7"]}>
+        <Routes>
+          <Route path="/loginPage" element={<div>tela de login</div>} />
+          <Route
+            path="/aprovar-usuario/:id"
+            element={
+              <PrivateRoute requireAdmin>
+                <div>tela de aprovação</div>
+              </PrivateRoute>
+            }
+          />
+        </Routes>
+      </MemoryRouter>
+    </AuthProvider>
+  );
+}
+
+describe("PrivateRoute com requireAdmin", () => {
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  test("usuário comum não vê a página de administrador", () => {
+    localStorage.setItem("token", "token-valido");
+    localStorage.setItem("tokenExp", String(Date.now() + 60_000));
+    localStorage.setItem("role", "USER");
+
+    renderRotaDeAdmin();
+
+    expect(screen.getByText("Esta página é restrita a administradores.")).toBeInTheDocument();
+    expect(screen.queryByText("tela de aprovação")).not.toBeInTheDocument();
+  });
+
+  test("administrador vê a página", () => {
+    localStorage.setItem("token", "token-valido");
+    localStorage.setItem("tokenExp", String(Date.now() + 60_000));
+    localStorage.setItem("role", "ADMIN");
+
+    renderRotaDeAdmin();
+
+    expect(screen.getByText("tela de aprovação")).toBeInTheDocument();
+  });
+
+  test("sem sessão, manda para o login", () => {
+    renderRotaDeAdmin();
+
+    expect(screen.getByText("tela de login")).toBeInTheDocument();
+  });
+});
