@@ -1,21 +1,23 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FaEye, FaEdit, FaTrashAlt } from 'react-icons/fa';
-import MenuIcon from '@mui/icons-material/Menu';
+import { FaEdit, FaTrashAlt } from 'react-icons/fa';
 import {
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
-  Button, Box, AppBar, Toolbar, IconButton, Typography, Paper, CircularProgress
+  Button, Box, IconButton, Typography, Paper, CircularProgress
 } from '@mui/material';
-import SideBar from '../components/SideBar';
+import PageLayout from '../components/PageLayout';
+import ClienteEditOverlay from '../components/clienteListaIcons/ClienteEditOverlay';
+import ClienteExcluirOverlay from '../components/clienteListaIcons/ClienteExcluirOverlay';
 import { getClientes, deleteCliente } from '../../services/ClienteService.js';
 
 const ClienteLista = () => {
   const [clientes, setClientes] = useState([]);
-  const [drawerOpen, setDrawerOpen] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [clienteToEdit, setClienteToEdit] = useState(null);
+  const [editOverlayOpen, setEditOverlayOpen] = useState(false);
+  const [clienteToDelete, setClienteToDelete] = useState(null);
+  const [deleteOverlayOpen, setDeleteOverlayOpen] = useState(false);
   const navigate = useNavigate();
-
-  const toggleDrawer = () => setDrawerOpen(prev => !prev);
 
   // 🔹 Função para carregar clientes do backend
   const fetchClientes = async () => {
@@ -37,38 +39,12 @@ const ClienteLista = () => {
 
   // 🔹 Deletar cliente
   const handleDelete = async (id) => {
-    if (window.confirm('Deseja realmente excluir este cliente?')) {
-      try {
-        await deleteCliente(id);
-        alert('✅ Cliente excluído com sucesso!');
-        fetchClientes(); // Atualiza a lista
-      } catch (error) {
-        console.error('Erro ao deletar cliente:', error);
-        alert('❌ Erro ao excluir o cliente.');
-      }
-    }
+    await deleteCliente(id);
+    fetchClientes();
   };
 
   return (
-    <Box sx={{ display: 'flex' }}>
-      {/* 🔹 AppBar Superior */}
-      <AppBar position="fixed" sx={{ bgcolor: '#4CAF50', zIndex: theme => theme.zIndex.drawer + 1 }}>
-        <Toolbar>
-          <IconButton edge="start" color="inherit" onClick={toggleDrawer}>
-            <MenuIcon />
-          </IconButton>
-          <Typography variant="h6" noWrap sx={{ flexGrow: 1 }}>
-            Lista de Clientes
-          </Typography>
-        </Toolbar>
-      </AppBar>
-
-      {/* 🔹 Sidebar */}
-      <SideBar drawerOpen={drawerOpen} toggleDrawer={toggleDrawer} />
-
-      {/* 🔹 Conteúdo Principal */}
-      <Box component="main" sx={{ flexGrow: 1, p: 3, mt: 4 }}>
-        <Toolbar />
+    <PageLayout title="Lista de Clientes">
         <Box textAlign="center" mt={2} mb={2}>
           <Typography variant="h4" fontWeight="bold">Lista de Clientes</Typography>
         </Box>
@@ -113,16 +89,13 @@ const ClienteLista = () => {
                       <TableCell align="center">{cliente.id}</TableCell>
                       <TableCell align="center">{cliente.nome}</TableCell>
                       <TableCell align="center">{cliente.email}</TableCell>
-                      <TableCell align="center">{cliente.cnpj}</TableCell>
+                      <TableCell align="center">{cliente.CNPJ}</TableCell>
                       <TableCell align="center">{cliente.telefone}</TableCell>
                       <TableCell align="center" sx={{ display: 'flex', justifyContent: 'center', gap: 1 }}>
-                        <IconButton onClick={() => navigate(`/cliente/${cliente.id}`)}>
-                          <FaEye style={{ color: '#666' }} />
-                        </IconButton>
-                        <IconButton onClick={() => navigate(`/clienteEditar/${cliente.id}`)}>
+                        <IconButton onClick={() => { setClienteToEdit(cliente); setEditOverlayOpen(true); }}>
                           <FaEdit style={{ color: '#4CAF50' }} />
                         </IconButton>
-                        <IconButton onClick={() => handleDelete(cliente.id)}>
+                        <IconButton onClick={() => { setClienteToDelete(cliente); setDeleteOverlayOpen(true); }}>
                           <FaTrashAlt style={{ color: '#e74c3c' }} />
                         </IconButton>
                       </TableCell>
@@ -139,8 +112,28 @@ const ClienteLista = () => {
             </Table>
           </TableContainer>
         )}
-      </Box>
-    </Box>
+
+        {clienteToEdit && (
+          <ClienteEditOverlay
+            open={editOverlayOpen}
+            onClose={() => setEditOverlayOpen(false)}
+            cliente={clienteToEdit}
+            onSave={() => {
+              setEditOverlayOpen(false);
+              fetchClientes();
+            }}
+          />
+        )}
+
+        {clienteToDelete && (
+          <ClienteExcluirOverlay
+            open={deleteOverlayOpen}
+            onClose={() => setDeleteOverlayOpen(false)}
+            onDelete={handleDelete}
+            cliente={clienteToDelete}
+          />
+        )}
+    </PageLayout>
   );
 };
 

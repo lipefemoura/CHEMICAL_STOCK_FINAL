@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.laboratorio.labanalise.DTO.AmostraComAnaliseDTO;
 import com.laboratorio.labanalise.DTO.AmostraDTO;
+import com.laboratorio.labanalise.DTO.TendenciaMensalDTO;
 import com.laboratorio.labanalise.DTO.projection.StatusAmostraCountProjection;
 import com.laboratorio.labanalise.model.Amostra;
 import com.laboratorio.labanalise.model.enums.StatusAmostra;
@@ -41,6 +43,12 @@ public class AmostraController {
 
     @Autowired
     private AmostraRepository repository;
+
+    // GET /amostra/tendencias-atrasadas — usado no gráfico de Tendências da Home
+    @GetMapping("/tendencias-atrasadas")
+    public ResponseEntity<List<TendenciaMensalDTO>> tendenciasAtrasadas() {
+        return ResponseEntity.ok(service.tendenciasAtrasadas());
+    }
 
 @PostMapping
 public ResponseEntity<Amostra> salvar(@RequestBody AmostraDTO dto) {
@@ -76,13 +84,13 @@ public ResponseEntity<Amostra> salvar(@RequestBody AmostraDTO dto) {
             return ResponseEntity.noContent().build();
         } catch (DataIntegrityViolationException e) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body("Não é possível excluir a amostra pois ela está associada a outros dados.");
+                    .body(java.util.Map.of("mensagem", "Não é possível excluir a amostra pois ela está associada a outros dados."));
         } catch (EmptyResultDataAccessException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body("Amostra com ID " + id + " não encontrada.");
+                    .body(java.util.Map.of("mensagem", "Amostra com ID " + id + " não encontrada."));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Erro interno ao excluir a amostra: " + e.getMessage());
+                    .body(java.util.Map.of("mensagem", "Erro interno ao excluir a amostra: " + e.getMessage()));
         }
     }
 
@@ -92,6 +100,22 @@ public ResponseEntity<Amostra> salvar(@RequestBody AmostraDTO dto) {
                 .orElseThrow(() -> new RuntimeException("Amostra não encontrada"));
 
         return ResponseEntity.ok(new AmostraDTO(amostra));
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<AmostraDTO> atualizarParcial(@PathVariable Long id, @RequestBody Amostra dadosAtualizados) {
+        Amostra amostra = repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Amostra não encontrada"));
+
+        if (dadosAtualizados.getNome() != null) amostra.setNome(dadosAtualizados.getNome());
+        if (dadosAtualizados.getDataColeta() != null) amostra.setDataColeta(dadosAtualizados.getDataColeta());
+        if (dadosAtualizados.getPrazoFinalizacao() != null) amostra.setPrazoFinalizacao(dadosAtualizados.getPrazoFinalizacao());
+        if (dadosAtualizados.getEnderecoColeta() != null) amostra.setEnderecoColeta(dadosAtualizados.getEnderecoColeta());
+        if (dadosAtualizados.getDescricao() != null) amostra.setDescricao(dadosAtualizados.getDescricao());
+        if (dadosAtualizados.getCoordenadaColeta() != null) amostra.setCoordenadaColeta(dadosAtualizados.getCoordenadaColeta());
+
+        Amostra salva = service.salvar(amostra);
+        return ResponseEntity.ok(new AmostraDTO(salva));
     }
 
     @GetMapping("/com-analises")

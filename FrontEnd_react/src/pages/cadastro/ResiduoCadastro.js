@@ -1,8 +1,5 @@
 import React, { useState } from "react";
 import {
-  AppBar,
-  Toolbar,
-  IconButton,
   Typography,
   Box,
   TextField,
@@ -13,14 +10,12 @@ import {
   DialogContentText,
   DialogActions,
 } from "@mui/material";
-import MenuIcon from "@mui/icons-material/Menu";
-import SideBar from "../components/SideBar";
+import PageLayout from "../components/PageLayout";
 import FeedbackDialog from "../components/FeedbackDialog";
 
 import { criarResiduo } from "../../services/ResiduoService";
 
 const ResiduoCadastro = () => {
-  const [drawerOpen, setDrawerOpen] = useState(false);
   const [nome, setNome] = useState("");
   const [tipo, setTipo] = useState(null);
   const [quantidade, setQuantidade] = useState("");
@@ -33,8 +28,6 @@ const ResiduoCadastro = () => {
   const [openAlertDialog, setOpenAlertDialog] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogMessage, setDialogMessage] = useState("");
-
-  const toggleDrawer = () => setDrawerOpen(!drawerOpen);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -78,25 +71,7 @@ const ResiduoCadastro = () => {
   const handleAlertOk = () => setOpenAlertDialog(false);
 
   return (
-    <Box sx={{ display: "flex" }}>
-      <AppBar
-        position="fixed"
-        sx={{ bgcolor: "#4CAF50", zIndex: (theme) => theme.zIndex.drawer + 1 }}
-      >
-        <Toolbar>
-          <IconButton edge="start" color="inherit" onClick={toggleDrawer}>
-            <MenuIcon />
-          </IconButton>
-          <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
-            Cadastro de Resíduos
-          </Typography>
-        </Toolbar>
-      </AppBar>
-
-      <SideBar drawerOpen={drawerOpen} toggleDrawer={toggleDrawer} />
-
-      <Box component="main" sx={{ flexGrow: 1, p: 3, mt: 4 }}>
-        <Toolbar />
+    <PageLayout title="Cadastro de Resíduos">
         <Box
           className="cadastro-container"
           sx={{
@@ -241,10 +216,7 @@ const ResiduoCadastro = () => {
             <Button onClick={handleAlertOk}>Ok</Button>
           </DialogActions>
         </Dialog>
-
-      
-      </Box>
-    </Box>
+    </PageLayout>
   );
 };
 

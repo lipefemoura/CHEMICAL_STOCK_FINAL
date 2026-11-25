@@ -22,129 +22,120 @@
 body {
     font-family: 'Open Sans', sans-serif;
     background-color: var(--background-color);
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
 }
 
 /* Container */
-.container {
+.login-container {
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 100vh;
-    padding: 20px;
+    min-height: 100vh;
 }
 
 /* Content */
-.content {
+.login-content {
     background-color: var(--white);
-    border-radius: 15px;
-    width: min(1200px, 90vw);
-    height: 80vh;
+    width: 100%;
+    height: 100vh;
     display: flex;
     justify-content: space-between;
     align-items: center;
     position: relative;
-    box-shadow: 0 4px 20px var(--shadow-color);
 }
 
-.content::before {
+.login-content::before {
     content: "";
     position: absolute;
     background-color: var(--primary-color);
     width: 40%;
     height: 100%;
-    border-top-left-radius: 15px;
-    border-bottom-left-radius: 15px;
     left: 0;
     transition: all 1.3s ease;
 }
 
 /* Typography */
-.title {
+.login-title {
     font-size: 28px;
     font-weight: bold;
     text-transform: capitalize;
     margin-bottom: 1rem;
 }
 
-.title-primary {
+.login-title-primary {
     color: var(--white);
 }
 
-.title-second {
+.login-title-second {
     color: var(--primary-color);
 }
 
-.description {
+.login-description {
     font-size: 14px;
     font-weight: 300;
     line-height: 1.8;
     margin-bottom: 1rem;
 }
 
-.description-primary {
+.login-description-primary {
     color: var(--white);
 }
 
-.description-second {
+.login-description-second {
     color: var(--muted-text);
 }
 
 /* Buttons */
-.btn {
+.login-btn {
     border-radius: 15px;
     text-transform: uppercase;
     color: var(--white);
     font-size: 12px;
-    padding: 12px 50px;
+    padding: 12px 32px;
     cursor: pointer;
     font-weight: bold;
-    width: 150px;
+    width: auto;
     border: none;
     margin-top: 1rem;
     transition: all 0.3s ease;
 }
 
-.btn-primary {
+.login-btn-primary {
     background-color: transparent;
     border: 1px solid var(--white);
 }
 
-.btn-primary:hover,
-.btn-primary:focus {
+.login-btn-primary:hover,
+.login-btn-primary:focus {
     background-color: var(--white);
     color: var(--primary-color);
 }
 
-.btn-second {
+.login-btn-second {
     background-color: var(--primary-color);
     border: 1px solid var(--primary-color);
 }
 
-.btn-second:hover,
-.btn-second:focus {
+.login-btn-second:hover,
+.login-btn-second:focus {
     background-color: var(--white);
     border: 1px solid var(--secondary-color);
     color: var(--secondary-color);
 }
 
 /* Layout */
-.first-content {
+.login-first-content {
     display: flex;
     width: 100%;
 }
 
-.first-column {
+.login-first-column {
     text-align: center;
     width: 40%;
     z-index: 10;
     padding: 2rem;
 }
 
-.second-column {
+.login-second-column {
     width: 60%;
     display: flex;
     flex-direction: column;
@@ -184,16 +175,16 @@ body {
 }
 
 /* Form */
-.form,
-.cadastro-form {
+.login-form,
+.login-cadastro-form {
     display: flex;
     flex-direction: column;
     width: 55%;
 }
 
-.form input,
-.cadastro-form .form-row .label-input input,
-.cadastro-form .form-row .label-input select {
+.login-form input,
+.login-cadastro-form .login-form-row .login-label-input input,
+.login-cadastro-form .login-form-row .login-label-input select {
     height: 45px;
     width: 100%;
     border: none;
@@ -204,12 +195,12 @@ body {
     color: var(--text-color);
 }
 
-.form input::placeholder {
+.login-form input::placeholder {
     color: #aaa;
     font-size: 13px;
 }
 
-.label-input {
+.login-label-input {
     background-color: var(--white);
     border: 1px solid var(--border-color);
     border-radius: 8px;
@@ -221,12 +212,12 @@ body {
     box-shadow: 0 1px 3px var(--shadow-color);
 }
 
-.label-input:hover {
+.login-label-input:hover {
     border-color: var(--primary-color);
     box-shadow: 0 2px 6px rgba(76, 175, 80, 0.25);
 }
 
-.label-input:focus-within {
+.login-label-input:focus-within {
     border-color: var(--primary-color);
     box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.2);
 }
@@ -236,39 +227,39 @@ input:-webkit-autofill {
     -webkit-text-fill-color: var(--text-color) !important;
 }
 
-.icon-modify {
+.login-icon-modify {
     color: var(--muted-text);
     padding: 0 5px;
 }
 
 /* Cadastro Form */
-.cadastro-form {
+.login-cadastro-form {
     width: 100%;
 }
 
-.cadastro-form .form-row {
+.login-cadastro-form .login-form-row {
     display: flex;
     gap: 10px;
     margin-bottom: 10px;
 }
 
-.cadastro-form .form-row .label-input {
+.login-cadastro-form .login-form-row .login-label-input {
     flex: 1;
 }
 
 /* Second Content */
-.second-content {
+.login-second-content {
     position: absolute;
     display: flex;
     width: 100%;
 }
 
-.second-content .first-column {
+.login-second-content .login-first-column {
     order: 2;
     z-index: -1;
 }
 
-.second-content .second-column {
+.login-second-content .login-second-column {
     order: 1;
     z-index: -1;
 }
@@ -282,53 +273,49 @@ input:-webkit-autofill {
 }
 
 /* Animations */
-.sign-in-js .first-content .first-column {
+.login-sign-in-js .login-first-content .login-first-column {
     z-index: -1;
 }
 
-.sign-in-js .second-content .second-column {
+.login-sign-in-js .login-second-content .login-second-column {
     z-index: 11;
 }
 
-.sign-in-js .second-content .first-column {
+.login-sign-in-js .login-second-content .login-first-column {
     z-index: 13;
 }
 
-.sign-in-js .content::before {
+.login-sign-in-js .login-content::before {
     left: 60%;
-    border-top-left-radius: 0;
-    border-bottom-left-radius: 0;
-    border-top-right-radius: 15px;
-    border-bottom-right-radius: 15px;
     animation: slidein 1.3s ease;
     z-index: 12;
 }
 
-.sign-up-js .content::before {
+.login-sign-up-js .login-content::before {
     animation: slideout 1.3s ease;
     z-index: 12;
 }
 
-.sign-up-js .second-content .first-column,
-.sign-up-js .second-content .second-column {
+.login-sign-up-js .login-second-content .login-first-column,
+.login-sign-up-js .login-second-content .login-second-column {
     z-index: -1;
 }
 
-.sign-up-js .first-content .second-column {
+.login-sign-up-js .login-first-content .login-second-column {
     z-index: 11;
 }
 
-.sign-up-js .first-content .first-column {
+.login-sign-up-js .login-first-content .login-first-column {
     z-index: 13;
 }
 
-.sign-in-js .first-content .second-column {
+.login-sign-in-js .login-first-content .login-second-column {
     z-index: -1;
     position: relative;
     animation: deslocamentoEsq 1.3s ease;
 }
 
-.sign-up-js .second-content .second-column {
+.login-sign-up-js .login-second-content .login-second-column {
     position: relative;
     z-index: -1;
     animation: deslocamentoDir 1.3s ease;
@@ -383,37 +370,37 @@ input:-webkit-autofill {
 
 /* Mobile Styles */
 @media screen and (max-width: 1040px) {
-    .content {
+    .login-content {
         width: 100%;
         height: 100%;
         border-radius: 0;
     }
 
-    .content::before {
+    .login-content::before {
         width: 100%;
         height: 40%;
         top: 0;
         border-radius: 0;
     }
 
-    .first-content,
-    .second-content {
+    .login-first-content,
+    .login-second-content {
         flex-direction: column;
         justify-content: space-around;
     }
 
-    .first-column,
-    .second-column {
+    .login-first-column,
+    .login-second-column {
         width: 100%;
         padding: 1rem;
     }
 
-    .form,
-    .cadastro-form {
+    .login-form,
+    .login-cadastro-form {
         width: 90%;
     }
 
-    .sign-in-js .content::before {
+    .login-sign-in-js .login-content::before {
         top: 60%;
         left: 0;
         border-radius: 0;
@@ -467,19 +454,19 @@ input:-webkit-autofill {
 }
 
 @media screen and (max-width: 740px) {
-    .form,
-    .cadastro-form {
+    .login-form,
+    .login-cadastro-form {
         width: 80%;
     }
 }
 
 @media screen and (max-width: 425px) {
-    .form,
-    .cadastro-form {
+    .login-form,
+    .login-cadastro-form {
         width: 100%;
     }
 
-    .cadastro-form .form-row {
+    .login-cadastro-form .login-form-row {
         flex-direction: column;
         gap: 5px;
     }

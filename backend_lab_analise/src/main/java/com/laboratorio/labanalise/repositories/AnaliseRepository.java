@@ -22,5 +22,8 @@ public interface AnaliseRepository extends JpaRepository<Analise, Long> {
            "LEFT JOIN c.cliente cl")
     List<AnaliseProjection> findAllProjected();
 
+    long countByContratoId(Long contratoId);
+
+    long countByMatrizId(Long matrizId);
 
 }

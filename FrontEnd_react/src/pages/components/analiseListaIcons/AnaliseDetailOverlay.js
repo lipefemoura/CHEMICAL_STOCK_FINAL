@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Box, Modal, Typography, IconButton, Button, TextField } from '@mui/material';
 import { FaTimes } from 'react-icons/fa';
 import jsPDF from 'jspdf';
+import { getQuantidadeAmostrasDaAnalise } from '../../../services/AnaliseService';
 
 const AnaliseDetailOverlay = ({ open, onClose, analise }) => {
     const [quantidadeEtiquetas, setQuantidadeEtiquetas] = useState(1);
@@ -9,16 +10,10 @@ const AnaliseDetailOverlay = ({ open, onClose, analise }) => {
 
     useEffect(() => {
         if (analise?.id) {
-            fetch(`http://localhost:8080/analise/${analise.id}/quantidade-amostras`)
-                .then(res => {
-                    if (!res.ok) {
-                        throw new Error(`Erro HTTP: ${res.status} ${res.statusText}`);
-                    }
-                    return res.json();
-                })
+            getQuantidadeAmostrasDaAnalise(analise.id)
                 .then(qtd => setQuantidadeAmostras(qtd))
                 .catch(err => {
-                    console.error("Erro ao buscar quantidade de amostras:", err.message);
+                    console.error("Erro ao buscar quantidade de amostras:", err);
                     setQuantidadeAmostras(0);
                 });
         }

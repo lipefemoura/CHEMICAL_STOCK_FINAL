@@ -2,13 +2,14 @@ import React, { useState } from 'react';
 import { Box, Button, TextField, Typography, Modal, IconButton } from '@mui/material';
 import { FaPlus } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
+import PageLayout from '../components/PageLayout';
 import AnalitoExistenteCadastro from './AnalitoExistenteCadastro';
 import { salvarAnalito } from "../../services/AnalitoService.js";
 import Analito from "../../models/AnalitoModel.js";
 
 
 
-const AnalitoCadastro = ({ open, handleClose }) => {
+const AnalitoCadastro = ({ open, handleClose, onSuccess, embedded }) => {
     const navigate = useNavigate();
     const [showInitialScreen, setShowInitialScreen] = useState(true);
     const [classificacao, setClassificacao] = useState('');
@@ -55,7 +56,8 @@ const AnalitoCadastro = ({ open, handleClose }) => {
             setMessageBoxSeverity('success');
             setMessageBoxOpen(true);
 
-            handleClose();
+            handleClose?.();
+            onSuccess?.();
         } catch (error) {
             console.error('Erro ao salvar analito:', error);
 
@@ -79,9 +81,7 @@ const AnalitoCadastro = ({ open, handleClose }) => {
         setMessageBoxOpen(false);
     };
 
-    return (
-        <>
-            <Modal open={open} onClose={handleClose}>
+    const formContent = (
                 <Box
                     sx={{
                         backgroundColor: 'white',
@@ -90,7 +90,7 @@ const AnalitoCadastro = ({ open, handleClose }) => {
                         boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)',
                         maxWidth: '500px',
                         margin: 'auto',
-                        marginTop: '100px',
+                        ...(open !== undefined && !embedded ? { marginTop: '100px' } : {}),
                     }}
                 >
                     {showInitialScreen ? (
@@ -161,8 +161,9 @@ const AnalitoCadastro = ({ open, handleClose }) => {
                         </>
                     )}
                 </Box>
-            </Modal>
+    );
 
+    const messageBox = (
             <Modal open={messageBoxOpen} onClose={handleMessageBoxClose}>
                 <Box
                     sx={{
@@ -184,7 +185,33 @@ const AnalitoCadastro = ({ open, handleClose }) => {
                     </Button>
                 </Box>
             </Modal>
-        </>
+    );
+
+    if (embedded) {
+        return (
+            <>
+                {formContent}
+                {messageBox}
+            </>
+        );
+    }
+
+    if (open !== undefined) {
+        return (
+            <>
+                <Modal open={open} onClose={handleClose}>
+                    {formContent}
+                </Modal>
+                {messageBox}
+            </>
+        );
+    }
+
+    return (
+        <PageLayout title="Cadastro de Analito">
+            {formContent}
+            {messageBox}
+        </PageLayout>
     );
 };
 

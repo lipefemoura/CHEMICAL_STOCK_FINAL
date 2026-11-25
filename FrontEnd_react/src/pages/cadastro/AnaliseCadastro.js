@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from "react";
 import {
-  Box, AppBar, Toolbar, IconButton, Typography, Button,
+  Box, Typography, Button,
   TextField, Autocomplete, Dialog, DialogTitle, DialogContent,
   DialogContentText, DialogActions
 } from "@mui/material";
-import MenuIcon from "@mui/icons-material/Menu";
-import SideBar from "../components/SideBar.js";
+import PageLayout from "../components/PageLayout.js";
 import FeedbackDialog from "../components/FeedbackDialog.js";
 import { useNavigate } from "react-router-dom";
 import "./css/baseCadastro.css";
@@ -15,7 +14,7 @@ import { getContratos } from "../../services/contratoService.js";
 import { getMatrizes } from "../../services/MatrizService.js";
 import { salvarAnalise } from "../../services/AnaliseService.js"; 
 
-function AnaliseCadastro() {
+function AnaliseCadastro({ onSuccess, embedded }) {
   const [clientes, setClientes] = useState([]);
   const [matrizes, setMatrizes] = useState([]);
   const [contracts, setContracts] = useState([]);
@@ -33,8 +32,6 @@ function AnaliseCadastro() {
   const [dialogMessage, setDialogMessage] = useState("");
   const [openAlertDialog, setOpenAlertDialog] = useState(false);
 
-  const [drawerOpen, setDrawerOpen] = useState(true);
-  const toggleDrawer = () => setDrawerOpen((prev) => !prev);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -75,13 +72,13 @@ function AnaliseCadastro() {
       matriz: selectedMatriz ? { id: selectedMatriz.id } : null,
     });
 
-    console.log("Objeto enviado:", novaAnalise);
 
     try {
       await salvarAnalise(novaAnalise);
       setDialogMessage("✅ Análise cadastrada com sucesso!");
       setDialogOpen(true);
       setOpenAlertDialog(true);
+      if (onSuccess) onSuccess();
     } catch (error) {
       console.error("Erro ao salvar análise:", error);
       setDialogMessage("❌ Erro ao salvar a análise.");
@@ -97,22 +94,7 @@ function AnaliseCadastro() {
   const handleCloseDialog = () => setDialogOpen(false);
 
   return (
-    <Box sx={{ display: "flex" }}>
-      <AppBar position="fixed" sx={{ bgcolor: "#4CAF50", zIndex: (theme) => theme.zIndex.drawer + 1 }}>
-        <Toolbar>
-          <IconButton edge="start" color="inherit" onClick={toggleDrawer}>
-            <MenuIcon />
-          </IconButton>
-          <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
-            Cadastro de Análises
-          </Typography>
-        </Toolbar>
-      </AppBar>
-
-      <SideBar drawerOpen={drawerOpen} toggleDrawer={toggleDrawer} />
-
-      <Box component="main" sx={{ flexGrow: 1, p: 3, mt: 4 }}>
-        <Toolbar />
+    <PageLayout title="Cadastro de Análises" embedded={embedded}>
         <Box className="cadastro-container">
           <Typography variant="h4" gutterBottom>
             Cadastrar Análise
@@ -226,8 +208,7 @@ function AnaliseCadastro() {
         </Dialog>
 
         <FeedbackDialog open={dialogOpen} message={dialogMessage} onClose={handleCloseDialog} />
-      </Box>
-    </Box>
+    </PageLayout>
   );
 }
 

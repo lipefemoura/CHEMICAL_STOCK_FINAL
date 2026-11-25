@@ -1,19 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Box, AppBar, Toolbar, IconButton, Typography,
+  Box, Typography,
   Button, TextField, Autocomplete
 } from '@mui/material';
-import MenuIcon from '@mui/icons-material/Menu';
-import SideBar from '../components/SideBar.js';
+import PageLayout from '../components/PageLayout.js';
 import FeedbackDialog from '../components/FeedbackDialog.js';
 import { useNavigate } from 'react-router-dom';
 import Contrato from '../../models/ContratoModel.js';
 import { salvarContrato } from '../../services/contratoService.js';
 import { getClientes } from '../../services/ClienteService.js';
 
-function ContratoCadastro({ onSuccess }) {
-  const [drawerOpen, setDrawerOpen] = useState(true);
-  const toggleDrawer = () => setDrawerOpen(prev => !prev);
+function ContratoCadastro({ onSuccess, embedded }) {
   const navigate = useNavigate();
 
   const [numeroContrato, setNumeroContrato] = useState('');
@@ -70,22 +67,7 @@ function ContratoCadastro({ onSuccess }) {
   const handleDialogClose = () => setDialogOpen(false);
 
   return (
-    <Box sx={{ display: 'flex' }}>
-      <AppBar position="fixed" sx={{ bgcolor: '#4CAF50', zIndex: (theme) => theme.zIndex.drawer + 1 }}>
-        <Toolbar>
-          <IconButton edge="start" color="inherit" onClick={toggleDrawer}>
-            <MenuIcon />
-          </IconButton>
-          <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
-            Cadastro de Contratos
-          </Typography>
-        </Toolbar>
-      </AppBar>
-
-      <SideBar drawerOpen={drawerOpen} toggleDrawer={toggleDrawer} />
-
-      <Box component="main" sx={{ flexGrow: 1, p: 3, mt: 4, ml: -15 }}>
-        <Toolbar />
+    <PageLayout title="Cadastro de Contratos" embedded={embedded}>
         <Box
           sx={{
             backgroundColor: 'white',
@@ -196,8 +178,7 @@ function ContratoCadastro({ onSuccess }) {
             message={dialogMessage}
           />
         </Box>
-      </Box>
-    </Box>
+    </PageLayout>
   );
 }
 

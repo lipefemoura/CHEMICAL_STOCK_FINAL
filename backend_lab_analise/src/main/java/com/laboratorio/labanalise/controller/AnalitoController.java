@@ -31,11 +31,6 @@ public class AnalitoController {
         return ResponseEntity.created(uri).body(analito);
     }
 
-    /*  @GetMapping
-    public ResponseEntity<List<Analito>> listarAnalitos() {
-        List<Analito> analitos = service.buscarTodos();
-        return ResponseEntity.ok().body(analitos);
-    }*/
     @DeleteMapping(path = "/{id}")
     public ResponseEntity<Void> deletarAnalito(@PathVariable Long id) {
         service.remover(id);

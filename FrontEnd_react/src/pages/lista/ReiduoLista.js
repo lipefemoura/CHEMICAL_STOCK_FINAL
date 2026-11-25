@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import {
   Box,
-  AppBar,
-  Toolbar,
   Typography,
   IconButton,
   Button,
@@ -15,14 +13,12 @@ import {
   Paper,
   Checkbox,
 } from "@mui/material";
-import MenuIcon from "@mui/icons-material/Menu";
 import { FaEdit, FaTrashAlt, FaEye } from "react-icons/fa";
-import SideBar from "../components/SideBar";
+import PageLayout from "../components/PageLayout";
 import { getResiduos, deletarResiduo } from "../../services/ResiduoService";
 import ResiduoDetailOverlay from "../components/residuosListaIcons/ResiduoDetailOverlay";
 
 const ResiduoLista = () => {
-  const [drawerOpen, setDrawerOpen] = useState(false);
   const [residuos, setResiduos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [openView, setOpenView] = useState(false);
@@ -35,8 +31,6 @@ const ResiduoLista = () => {
 const [openDetail, setOpenDetail] = useState(false);
 
   // ================= HANDLERS =================
-
-  const toggleDrawer = () => setDrawerOpen((prev) => !prev);
 
   const handleOpenDeleteOverlay = (residuo) => {
     setSelectedResiduo(residuo);
@@ -111,21 +105,7 @@ const [openDetail, setOpenDetail] = useState(false);
   // ================= RENDER =================
 
   return (
-    <Box sx={{ display: "flex" }}>
-      <AppBar position="fixed" sx={{ bgcolor: "#4CAF50" }}>
-        <Toolbar>
-          <IconButton edge="start" color="inherit" onClick={toggleDrawer}>
-            <MenuIcon />
-          </IconButton>
-          <Typography variant="h6" sx={{ flexGrow: 1 }}>
-            Lista de Resíduos
-          </Typography>
-        </Toolbar>
-      </AppBar>
-
-      <SideBar drawerOpen={drawerOpen} toggleDrawer={toggleDrawer} />
-
-      <Box component="main" sx={{ flexGrow: 1, p: 3, mt: 8 }}>
+    <PageLayout title="Lista de Resíduos">
         <Box display="flex" justifyContent="space-between" mb={2}>
           <Button
             variant="contained"
@@ -261,8 +241,7 @@ const [openDetail, setOpenDetail] = useState(false);
             <Button onClick={handleCloseDeleteOverlay}>Cancelar</Button>
           </Box>
         )}
-      </Box>
-    </Box>
+    </PageLayout>
   );
 };
 

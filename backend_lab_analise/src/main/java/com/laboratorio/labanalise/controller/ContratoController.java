@@ -52,6 +52,35 @@ public class ContratoController {
         return ResponseEntity.ok().body(contratos);
     }
 
+    @GetMapping(path="/{id}")
+    public ResponseEntity<Contrato> buscarContrato(@PathVariable Long id) {
+        Contrato contrato = service.buscarPorId(id);
+        if (contrato == null) return ResponseEntity.notFound().build();
+        return ResponseEntity.ok(contrato);
+    }
+
+    @PatchMapping(path="/{id}")
+    public ResponseEntity<?> atualizarParcialContrato(@PathVariable Long id, @RequestBody Contrato dadosAtualizados) {
+        Contrato existente = service.buscarPorId(id);
+        if (existente == null) return ResponseEntity.notFound().build();
+
+        if (dadosAtualizados.getNumeroContrato() != null) existente.setNumeroContrato(dadosAtualizados.getNumeroContrato());
+        if (dadosAtualizados.getNomeContrato() != null) existente.setNomeContrato(dadosAtualizados.getNomeContrato());
+        if (dadosAtualizados.getDataContrato() != null) existente.setDataContrato(dadosAtualizados.getDataContrato());
+        if (dadosAtualizados.getDataEntrega() != null) existente.setDataEntrega(dadosAtualizados.getDataEntrega());
+        if (dadosAtualizados.getObservacao() != null) existente.setObservacao(dadosAtualizados.getObservacao());
+        if (dadosAtualizados.getStatusContrato() != null) existente.setStatusContrato(dadosAtualizados.getStatusContrato());
+        if (dadosAtualizados.getCliente() != null && dadosAtualizados.getCliente().getId() != null) {
+            Cliente cliente = clienteService.buscarPorId(dadosAtualizados.getCliente().getId());
+            if (cliente == null) {
+                return ResponseEntity.badRequest().body("Cliente não encontrado.");
+            }
+            existente.setCliente(cliente);
+        }
+
+        return ResponseEntity.ok(service.salvar(existente));
+    }
+
     @DeleteMapping(path="/{id}")
     public ResponseEntity<Contrato> deletarContrato(@PathVariable Long id) {
         service.remover(id);

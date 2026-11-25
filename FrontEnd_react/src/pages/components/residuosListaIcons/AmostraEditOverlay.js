@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Modal, Box, TextField, Typography, Button, IconButton } from '@mui/material';
 import { FaTimes } from 'react-icons/fa';
+import { atualizarAmostraParcial } from '../../../services/amostraService';
 
 const AmostraEditOverlay = ({ open, onClose, amostra, onSave }) => {
 
@@ -40,7 +41,6 @@ const AmostraEditOverlay = ({ open, onClose, amostra, onSave }) => {
                 analitosNomes: amostra.analitos?.map(a => a.classificacao) || [],
             });
         }
-            console.log('AMOSTRA RECEBIDA:', amostra);
 
     }, [amostra]);
 
@@ -70,26 +70,13 @@ const AmostraEditOverlay = ({ open, onClose, amostra, onSave }) => {
                 coordenadaColeta: editAmostra.coordenadaColeta,
             };
 
-            const response = await fetch(`http://localhost:8080/amostra/${editAmostra.id}`, {
-                method: 'PATCH',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(payload),
-            });
-
-            if (response.ok) {
-                const updatedAmostra = await response.json();
-                onSave?.(updatedAmostra);
-                setMessage('Amostra atualizada com sucesso!');
-                setTimeout(() => setMessage(''), 3000);
-                onClose();
-            } else {
-                const errorText = await response.text();
-                setMessage('Erro ao atualizar: ' + errorText);
-            }
+            const updatedAmostra = await atualizarAmostraParcial(editAmostra.id, payload);
+            onSave?.(updatedAmostra);
+            setMessage('Amostra atualizada com sucesso!');
+            setTimeout(() => setMessage(''), 3000);
+            onClose();
         } catch (error) {
-            setMessage('Erro de requisição: ' + error.message);
+            setMessage('Erro ao atualizar: ' + (error?.mensagem || error?.message || ''));
         }
     };
 

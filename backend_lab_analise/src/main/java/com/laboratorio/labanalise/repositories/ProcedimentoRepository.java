@@ -15,6 +15,8 @@ public interface ProcedimentoRepository extends JpaRepository<Procedimento, Long
 
     List<Procedimento> findAllById(Iterable<Long> ids);
 
+    long countByEquipamentosId(Long equipamentoId);
+
     @Query(value = """
     SELECT p.nome_procedimento AS nome, COUNT(*) AS quantidade
     FROM procedimento p

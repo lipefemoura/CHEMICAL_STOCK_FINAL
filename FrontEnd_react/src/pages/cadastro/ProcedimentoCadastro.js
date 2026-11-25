@@ -1,26 +1,21 @@
 import React, { useState } from "react";
 import {
   Box,
-  AppBar,
-  Toolbar,
-  IconButton,
   Typography,
   Button,
   TextField,
   Input,
   Dialog,
 } from "@mui/material";
-import MenuIcon from "@mui/icons-material/Menu";
+import PageLayout from "../components/PageLayout.js";
 import FeedbackDialog from "../components/FeedbackDialog";
-import SideBar from "../components/SideBar.js";
 import SelectReagente from "../components/SelectReagente";
 import { useNavigate } from "react-router-dom";
 
 import Procedimento from "../../models/ProcedimentoModel.js";
 import { salvarProcedimento } from "../../services/ProcedimentoService.js";
 
-function ProcedimentoCadastro() {
-  const [drawerOpen, setDrawerOpen] = useState(true);
+function ProcedimentoCadastro({ onSuccess, embedded }) {
   const [nomeProcedimento, setNomeProcedimento] = useState("");
   const [descricaoProcedimento, setDescricao] = useState("");
   const [pdfFile, setPdfFile] = useState(null);
@@ -34,21 +29,30 @@ function ProcedimentoCadastro() {
 
   const navigate = useNavigate();
 
-  const toggleDrawer = () => {
-    setDrawerOpen((prev) => !prev);
-  };
-
   const handleSaveReagentes = (reagentes) => {
-    console.log("Reagentes selecionados:", reagentes);
 
     setReagentesSelecionados(reagentes);
   };
+
+  const lerArquivoComoBase64 = (file) =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result.split(",")[1]);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
 
   const handleSubmit = async (event) => {
     event.preventDefault();
 
     if (reagentesSelecionados.length === 0) {
       setDialogMessage("Selecione pelo menos um reagente.");
+      setDialogOpen(true);
+      return;
+    }
+
+    if (!pdfFile) {
+      setDialogMessage("Selecione o arquivo PDF do procedimento.");
       setDialogOpen(true);
       return;
     }
@@ -65,24 +69,23 @@ function ProcedimentoCadastro() {
       reagentesQuantidades
     );
 
+    const pdfBase64 = await lerArquivoComoBase64(pdfFile);
+
     // 🔍 Corpo da requisição padronizado
     const requestBody = {
       procedimento: {
         nomeProcedimento: novoProcedimento.nomeProcedimento,
         descricaoProcedimento: novoProcedimento.descricaoProcedimento,
         dataCadastro: novoProcedimento.dataCadastro,
+        pdfData: pdfBase64,
       },
       reagentesQuantidades: novoProcedimento.reagentesQuantidades,
     };
 
-    console.log(
-      "Corpo da requisição que será enviado:",
-      JSON.stringify(requestBody, null, 2)
-    );
-
     try {
       await salvarProcedimento(requestBody);
       setDialogMessage("Procedimento cadastrado com sucesso!");
+      if (onSuccess) onSuccess();
     } catch (error) {
       console.error("Erro ao salvar o procedimento:", error);
       setDialogMessage("Erro ao salvar o procedimento no banco de dados.");
@@ -93,27 +96,11 @@ function ProcedimentoCadastro() {
 
   const handleDialogClose = () => {
     setDialogOpen(false);
-    navigate("/");
+    navigate("/home");
   };
 
   return (
-    <Box display="flex" justifyContent="flex-start" gap={2}>
-      <AppBar
-        position="fixed"
-        sx={{ bgcolor: "#4CAF50", zIndex: (theme) => theme.zIndex.drawer + 1 }}
-      >
-        <Toolbar>
-          <IconButton edge="start" color="inherit" onClick={toggleDrawer}>
-            <MenuIcon />
-          </IconButton>
-          <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
-            Cadastro de Procedimento
-          </Typography>
-        </Toolbar>
-      </AppBar>
-
-      <SideBar drawerOpen={drawerOpen} toggleDrawer={toggleDrawer} />
-
+    <PageLayout title="Cadastro de Procedimento" embedded={embedded}>
       <Box
         sx={{
           backgroundColor: "white",
@@ -122,7 +109,6 @@ function ProcedimentoCadastro() {
           boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)",
           maxWidth: "800px",
           marginLeft: "200px",
-          marginTop: "90px",
         }}
       >
         <Typography variant="h4" gutterBottom>
@@ -195,7 +181,7 @@ function ProcedimentoCadastro() {
         message={dialogMessage}
         onClose={handleDialogClose}
       />
-    </Box>
+    </PageLayout>
   );
 }
 

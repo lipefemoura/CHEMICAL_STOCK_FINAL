@@ -5,4 +5,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ContratoRepository extends JpaRepository<Contrato, Long> {
 
+    long countByClienteId(Long clienteId);
+
 }

@@ -79,7 +79,12 @@ const ProcedimentoDetailOverlay = ({ open, onClose, procedimento }) => {
                 )}
 
                 <Box mt={3}>
-                    <Button variant="contained" color="primary" onClick={() => window.open(pdfUrl)}>
+                    <Button
+                        variant="contained"
+                        color="primary"
+                        disabled={!pdfUrl}
+                        onClick={() => window.open(pdfUrl)}
+                    >
                         Baixar PDF
                     </Button>
                 </Box>

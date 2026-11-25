@@ -1,14 +1,14 @@
 
 import { FaEye, FaEdit, FaTrashAlt } from 'react-icons/fa';
 import React, { useState, useEffect } from 'react';
-import MenuIcon from '@mui/icons-material/Menu';
 import FilterOverlay from '../components/FilterOverlay';
 import { useNavigate } from 'react-router-dom';
-import SideBar from '../components/SideBar';
+import PageLayout from '../components/PageLayout';
 import ContratoDetailOverlay from '../components/contratoListaIcons/ContratoDetailOverlay';
 import ContratoEditOverlay from '../components/contratoListaIcons/ContratoEditOverlay';
 import ContratoExcluirOverlay from '../components/contratoListaIcons/ContratoExcluirOverlay';
 import { getContratos, deleteContrato } from '../../services/contratoService.js';
+import { formatarData } from '../../utils/formatarData';
 
 
 
@@ -20,23 +20,18 @@ import {
     TableHead,
     TableRow,
     Button,
-    Drawer,
     Typography,
-    Pagination,
     Paper,
     Box,
-    AppBar,
-    Toolbar,
     IconButton,
 } from '@mui/material';
 
 
-const AnalysisTable = () => {
+const ContratoTable = () => {
 
     const [contratos, setContratos] = useState([]);
     const [contratoToEdit, setContratoToEdit] = useState(null);
     const [editOverlayOpen, setEditOverlayOpen] = useState(false);
-    const [drawerOpen, setDrawerOpen] = useState(false);
     const [showFilter, setShowFilter] = useState(false);
     const navigate = useNavigate();
     const [selectedContratos, setSelectedContratos] = useState(null);
@@ -71,15 +66,9 @@ const AnalysisTable = () => {
     }, []);
 
     const handleDeleteContrato = async (id) => {
-        try {
-            await deleteContrato(id);
-            console.log('Contrato excluído com sucesso!');
-            fetchContratos();
-        } catch (error) {
-            console.error('Erro ao excluir contrato:', error);
-        } finally {
-            handleCloseDeleteOverlay();
-        }
+        await deleteContrato(id);
+        fetchContratos();
+        handleCloseDeleteOverlay();
     };
 
 
@@ -89,17 +78,11 @@ const AnalysisTable = () => {
     };
 
     const handleSave = (updatedContratos) => {
-        console.log("contrato salvo:", updatedContratos);
         setEditOverlayOpen(false);
     };
 
 
 
-
-
-    const toggleDrawer = () => {
-        setDrawerOpen((prev) => !prev);
-    };
 
 
     const handleCancelFilter = () => {
@@ -119,28 +102,9 @@ const AnalysisTable = () => {
     };
 
     return (
-        <Box sx={{ display: 'flex' }}>
-            <AppBar position="fixed" sx={{ bgcolor: '#4CAF50', zIndex: (theme) => theme.zIndex.drawer + 1 }}>
-                <Toolbar>
-                    <IconButton edge="start" color="inherit" onClick={toggleDrawer}>
-                        <MenuIcon />
-                    </IconButton>
-                    <Typography
-                        variant="h6"
-                        noWrap
-                        component="div"
-                        sx={{ flexGrow: 1, textAlign: 'left' }}
-                    >
-                        Lista de Ordens de Serviço
-                    </Typography>
-                </Toolbar>
-            </AppBar>
-
-            <SideBar drawerOpen={drawerOpen} toggleDrawer={toggleDrawer} />
-
-            <Box component="main" sx={{ flexGrow: 1, p: 3, mt: 4 }}>
-                <Toolbar />
-
+        <PageLayout title="Lista de Ordens de Serviço">
+            {({ toggleDrawer }) => (
+              <>
                 {/* Título da Página */}
                 <Box textAlign="center" mt={2} mb={2}>
                     <Typography variant="h4" component="h1" fontWeight="bold">
@@ -204,7 +168,7 @@ const AnalysisTable = () => {
                                         <TableCell style={{ fontSize: '14px', textAlign: 'center' }}>{contrato.nomeContrato}</TableCell>
                                         <TableCell style={{ fontSize: '14px', textAlign: 'center' }}>{contrato.numeroContrato}</TableCell>
                                         <TableCell style={{ fontSize: '14px', textAlign: 'center' }}>{contrato.quantidadeAnalises}</TableCell>
-                                        <TableCell style={{ fontSize: '14px', textAlign: 'center' }}>{new Date(contrato.dataEntrega).toLocaleDateString()}</TableCell>
+                                        <TableCell style={{ fontSize: '14px', textAlign: 'center' }}>{formatarData(contrato.dataEntrega)}</TableCell>
                                         <TableCell style={{ fontSize: '14px', textAlign: 'center' }}>{contrato.cliente ? contrato.cliente.nome : ''}</TableCell>
 
                                         <TableCell>
@@ -227,7 +191,6 @@ const AnalysisTable = () => {
                                         <TableCell style={{ display: 'flex', justifyContent: 'center', gap: '10px' }}>
                                             <IconButton
                                                 onClick={() => {
-                                                    console.log("Botão clicado, contrato selecionado:", contrato);
                                                     handleOpen();
                                                     setSelectedContrato(contrato);
                                                 }}
@@ -239,7 +202,7 @@ const AnalysisTable = () => {
                                                 <FaEdit style={{ color: '#666', fontSize: '18px' }} />
                                             </IconButton>
 
-                                            <IconButton onClick={() => handleOpenDeleteOverlay(contratos)}>
+                                            <IconButton onClick={() => handleOpenDeleteOverlay(contrato)}>
                                                 <FaTrashAlt style={{ color: '#e74c3c', fontSize: '18px' }} />
                                             </IconButton>
                                         </TableCell>
@@ -257,27 +220,28 @@ const AnalysisTable = () => {
                                     <ContratoEditOverlay
                                         open={editOverlayOpen}
                                         onClose={() => setEditOverlayOpen(false)}
-                                        contratos={contratoToEdit}
+                                        contrato={contratoToEdit}
                                         onSave={handleSave}
                                     />
                                 )}
 
 
                                 {selectedContrato && (
-                                    <ContratoEditOverlay
+                                    <ContratoExcluirOverlay
                                         open={openDeleteOverlay}
                                         onClose={handleCloseDeleteOverlay}
                                         onDelete={handleDeleteContrato}
-                                        contratos={selectedContrato}
+                                        contrato={selectedContrato}
                                     />
                                 )}
                             </TableBody>
                         </Table>
                     </TableContainer>
                 </Box>
-            </Box>
-        </Box>
+              </>
+            )}
+        </PageLayout>
     );
 };
 
-export default AnalysisTable;
+export default ContratoTable;

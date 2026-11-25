@@ -6,6 +6,7 @@ import AnaliseDetailOverlay from "../components/analiseListaIcons/AnaliseDetailO
 import AnaliseEditOverlay from "../components/analiseListaIcons/AnaliseEditOverlay";
 import AnaliseExcluirOverlay from "../components/analiseListaIcons/AnaliseExcluirOverlay";
 import ListaAnalisesCompleta from "./overlayTabelas/ListaAnalisesCompleta";
+import { deleteAnalise } from "../../services/AnaliseService";
 
 const TabelaListaAnalises = ({ analises, onSave }) => {
   const [selectedAnalise, setSelectedAnalise] = useState(null);
@@ -31,14 +32,10 @@ const TabelaListaAnalises = ({ analises, onSave }) => {
   };
 
   const handleDeleteAnalise = async (id) => {
-    const response = await fetch(`http://localhost:8080/analise/${id}`, {
-      method: "DELETE",
-    });
-
-    if (response.ok) {
-      console.log("Análise excluída com sucesso");
-    } else {
-      console.error("Erro ao excluir análise");
+    try {
+      await deleteAnalise(id);
+    } catch (error) {
+      console.error("Erro ao excluir análise", error);
     }
 
     setOpenDelete(false);

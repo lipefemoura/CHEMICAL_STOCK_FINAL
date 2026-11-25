@@ -10,6 +10,7 @@ import {
 import { FaTimes } from "react-icons/fa";
 import jsPDF from "jspdf";
 import { getAmostraById } from "../../../services/amostraService";
+import { formatarData } from "../../../utils/formatarData";
 
 const AmostraDetailOverlay = ({ open, onClose, amostraId }) => {
   const [amostra, setAmostra] = useState(null);
@@ -21,7 +22,6 @@ const AmostraDetailOverlay = ({ open, onClose, amostraId }) => {
       setLoading(true);
       getAmostraById(amostraId)
         .then((data) => {
-          console.log("AMOSTRA COMPLETA:", data);
           setAmostra(data);
         })
         .catch((error) => {
@@ -68,8 +68,8 @@ const AmostraDetailOverlay = ({ open, onClose, amostraId }) => {
         {!loading && amostra && (
           <>
             <Typography><strong>Nome:</strong> {amostra.nome}</Typography>
-            <Typography><strong>Data Cadastro:</strong> {amostra.dataCadastro}</Typography>
-            <Typography><strong>Prazo Finalização:</strong> {amostra.prazoFinalizacao}</Typography>
+            <Typography><strong>Data Cadastro:</strong> {formatarData(amostra.dataCadastro)}</Typography>
+            <Typography><strong>Prazo Finalização:</strong> {formatarData(amostra.prazoFinalizacao)}</Typography>
             <Typography><strong>Endereço:</strong> {amostra.enderecoColeta}</Typography>
             <Typography><strong>Descrição:</strong> {amostra.descricao}</Typography>
 

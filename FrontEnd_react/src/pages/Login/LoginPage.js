@@ -3,6 +3,7 @@ import "../../css/login.css";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import { useNavigate } from "react-router-dom";
 import CadastroUsuario from "./CadastroUsuario";
+import { useAuth } from "../../context/AuthContext";
 
 export default function LoginRegister() {
   const [isSignIn, setIsSignIn] = useState(true);
@@ -11,6 +12,7 @@ export default function LoginRegister() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -18,7 +20,7 @@ export default function LoginRegister() {
     setLoading(true);
 
     try {
-      const res = await fetch("http://localhost:8080/auth/login", {
+      const res = await fetch(`${process.env.REACT_APP_API_URL}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, senha: password }),
@@ -30,17 +32,8 @@ export default function LoginRegister() {
       }
 
       const data = await res.json();
-      console.log("Resposta do backend:", data);
 
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("nome", data.nome);
-      // se o backend retornar o exp (timestamp ou segundos UNIX)
-      if (data.exp) {
-        localStorage.setItem("tokenExp", data.exp);
-      }
-      if (data.role) {
-        localStorage.setItem("role", data.role);
-      }
+      login(data);
 
       navigate("/home");
     } catch (err) {
@@ -51,24 +44,24 @@ export default function LoginRegister() {
   };
 
   return (
-    <div className={`container ${isSignIn ? "sign-in-js" : "sign-up-js"}`}>
+    <div className={`login-container ${isSignIn ? "login-sign-in-js" : "login-sign-up-js"}`}>
       {/* Login */}
       {isSignIn && (
-        <div className="content second-content">
-          <div className="first-column">
-            <h2 className="title title-primary">Olá, primeira vez?</h2>
-            <p className="description description-primary">
+        <div className="login-content login-second-content">
+          <div className="login-first-column">
+            <h2 className="login-title login-title-primary">Olá, primeira vez?</h2>
+            <p className="login-description login-description-primary">
               Insira seus dados pessoais
             </p>
             <button
               id="signup"
-              className="btn btn-primary"
+              className="login-btn login-btn-primary"
               onClick={() => setIsSignIn(false)}
             >
               Cadastrar
             </button>
           </div>
-          <div className="second-column">
+          <div className="login-second-column">
             <img
               src="/images/lab_control_logo.jpeg"
               alt="LabControl"
@@ -76,13 +69,13 @@ export default function LoginRegister() {
               style={{ width: "120px", marginBottom: "15px" }}
             />
 
-            <h2 className="title title-second">Bem vindo de volta!</h2>
-            <p className="description description-second">
+            <h2 className="login-title login-title-second">Bem vindo de volta!</h2>
+            <p className="login-description login-description-second">
               Entre com seu email cadastrado:
             </p>
-            <form className="form" onSubmit={handleLogin}>
-              <label className="label-input">
-                <i className="far fa-envelope icon-modify"></i>
+            <form className="login-form" onSubmit={handleLogin}>
+              <label className="login-label-input">
+                <i className="far fa-envelope login-icon-modify"></i>
                 <input
                   type="email"
                   placeholder="Email"
@@ -91,8 +84,8 @@ export default function LoginRegister() {
                   required
                 />
               </label>
-              <label className="label-input">
-                <i className="fas fa-lock icon-modify"></i>
+              <label className="login-label-input">
+                <i className="fas fa-lock login-icon-modify"></i>
                 <input
                   type="password"
                   placeholder="Senha"
@@ -105,7 +98,7 @@ export default function LoginRegister() {
               {error && <p className="text-red-500 text-sm">{error}</p>}
 
               <button
-                className="btn btn-second"
+                className="login-btn login-btn-second"
                 type="submit"
                 disabled={loading}
               >
@@ -118,21 +111,21 @@ export default function LoginRegister() {
 
       {/* Cadastro */}
       {!isSignIn && (
-        <div className="content first-content">
-          <div className="first-column">
-            <h2 className="title title-primary">Olá, Novamente!</h2>
-            <p className="description description-primary">
+        <div className="login-content login-first-content">
+          <div className="login-first-column">
+            <h2 className="login-title login-title-primary">Olá, Novamente!</h2>
+            <p className="login-description login-description-primary">
               Para começar, preencha os dados:
             </p>
             <button
-              className="btn btn-primary"
+              className="login-btn login-btn-primary"
               onClick={() => setIsSignIn(true)}
             >
               Voltar ao Login
             </button>
           </div>
-          <div className="second-column">
-            <h2 className="title title-second">Criar Conta</h2>
+          <div className="login-second-column">
+            <h2 className="login-title login-title-second">Criar Conta</h2>
             <CadastroUsuario onCadastroSucesso={() => setIsSignIn(true)} />
           </div>
         </div>

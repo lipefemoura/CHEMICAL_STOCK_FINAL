@@ -14,6 +14,7 @@ import FilterListIcon from "@mui/icons-material/FilterList";
 import AnaliseDetailOverlay from "../../pages/components/analiseListaIcons/AnaliseDetailOverlay";
 import AnaliseEditOverlay from "../../pages/components/analiseListaIcons/AnaliseEditOverlay";
 import AnaliseExcluirOverlay from "../../pages/components/analiseListaIcons/AnaliseExcluirOverlay";
+import { deleteAnalise } from "../../services/AnaliseService";
 
 const TabelaListaAnalises = ({ analises, onSave }) => {
   const [selectedAnalise, setSelectedAnalise] = useState(null);
@@ -25,11 +26,11 @@ const TabelaListaAnalises = ({ analises, onSave }) => {
   const [filtroStatus, setFiltroStatus] = useState("");
 
   const handleDeleteAnalise = async (id) => {
-    const response = await fetch(`http://localhost:8080/analise/${id}`, {
-      method: "DELETE",
-    });
-    if (response.ok) console.log("Análise excluída com sucesso");
-    else console.error("Erro ao excluir análise");
+    try {
+      await deleteAnalise(id);
+    } catch (error) {
+      console.error("Erro ao excluir análise", error);
+    }
     setOpenDelete(false);
   };
 

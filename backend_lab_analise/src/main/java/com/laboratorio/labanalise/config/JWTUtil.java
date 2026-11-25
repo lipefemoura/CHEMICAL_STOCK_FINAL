@@ -1,5 +1,6 @@
 package com.laboratorio.labanalise.config;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -14,8 +15,23 @@ import io.jsonwebtoken.security.Keys;
 
 public class JWTUtil {
 
-    private static final SecretKey SECRET_KEY = Keys.secretKeyFor(SignatureAlgorithm.HS256);
+    // Chave fixa usada apenas quando a variável de ambiente JWT_SECRET não
+    // está definida (ex.: desenvolvimento local). Precisa ter pelo menos 32
+    // bytes para o HS256. Em produção, defina JWT_SECRET para que a chave
+    // não dependa deste valor.
+    private static final String DEV_FALLBACK_SECRET =
+            "lab-analise-dev-fallback-secret-key-nao-usar-em-producao-2026";
+
+    private static final SecretKey SECRET_KEY = resolveSecretKey();
     private static final long EXPIRATION_TIME = 2_400_000; // 40 minutos
+
+    private static SecretKey resolveSecretKey() {
+        String configured = System.getenv("JWT_SECRET");
+        String secret = (configured != null && !configured.isBlank())
+                ? configured
+                : DEV_FALLBACK_SECRET;
+        return Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+    }
 
     public static TokenInfo gerarToken(Usuario user) {
         long expMillis = System.currentTimeMillis() + EXPIRATION_TIME;

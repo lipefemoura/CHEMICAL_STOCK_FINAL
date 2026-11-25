@@ -20,3 +20,15 @@ export async function atualizarAnalito(id, analito) {
 export async function deleteAnalito(id) {
   return apiDelete(`/analito/${id}`);
 }
+
+export async function getClassificacoesAnalito() {
+  return apiGet("/analito/classificacoes");
+}
+
+export async function buscarIdPorClassificacao(classificacao) {
+  return apiGet(`/analito/buscar-id?classificacao=${encodeURIComponent(classificacao)}`);
+}
+
+export async function adicionarTipoSubtipoAnalito(classificacaoId, dados) {
+  return apiPost(`/analito/${classificacaoId}/adicionar`, dados);
+}

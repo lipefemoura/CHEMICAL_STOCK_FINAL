@@ -4,15 +4,11 @@ import {
   Box,
   Typography,
   Paper,
-  AppBar,
-  Toolbar,
-  IconButton,
   Grid,
   Fade,
   Button,
   Modal,
 } from "@mui/material";
-import MenuIcon from "@mui/icons-material/Menu";
 import PlayCircleIcon from "@mui/icons-material/PlayCircle";
 import ScheduleIcon from "@mui/icons-material/Schedule";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
@@ -20,7 +16,7 @@ import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 import { Link } from "react-router-dom";
 import { FaPlus } from "react-icons/fa";
 
-import SideBar from "../components/SideBar";
+import PageLayout from "../components/PageLayout";
 import TabelaListaAnalises from "./TabelaListaAnalises";
 import AnalisePendenteCardContainer from "./components/AnalisePendenteCardContainer";
 import { getAnalises } from "../../services/AnaliseService";
@@ -35,7 +31,7 @@ const AnalisesHeader = () => (
     justifyContent="space-between"
     alignItems="center"
     mb={4}
-    sx={{ ml: "120px" }}
+    sx={{ ml: "60px" }}
   >
     <Typography
       variant="h4"
@@ -64,12 +60,9 @@ const AnalisesHeader = () => (
 );
 
 const DashboardAnalises = () => {
-  const [drawerOpen, setDrawerOpen] = useState(false);
   const [analises, setAnalises] = useState([]);
   const [showOverlay, setShowOverlay] = useState(false);
   const [openFullTable, setOpenFullTable] = useState(false);
-
-  const toggleDrawer = () => setDrawerOpen((prev) => !prev);
 
   useEffect(() => {
     const carregarAnalises = async () => {
@@ -119,40 +112,14 @@ const DashboardAnalises = () => {
   ];
 
   return (
-    <>
-      <AppBar
-        position="fixed"
-        elevation={4}
-        sx={{
-          backgroundColor: "#4CAF50", // ✅ verde fixo
-          zIndex: (theme) => theme.zIndex.drawer + 1,
-        }}
-      >
-        <Toolbar>
-          <IconButton
-            edge="start"
-            color="inherit"
-            onClick={toggleDrawer}
-            sx={{ mr: 2 }}
-          >
-            <MenuIcon />
-          </IconButton>
-          <Typography variant="h6" noWrap sx={{ flexGrow: 1 }}>
-            Painel de Monitoramento de Análises
-          </Typography>
-        </Toolbar>
-      </AppBar>
-
-      {/* SIDEBAR */}
-      <SideBar drawerOpen={drawerOpen} toggleDrawer={toggleDrawer} />
-
+    <PageLayout title="Painel de Monitoramento de Análises" contentSx={{ p: 0 }}>
       {/* CONTEÚDO PRINCIPAL */}
       <Fade in timeout={600}>
-        <Box sx={{ bgcolor: "#f5f5f5", minWidth: "170vh", pt: 12, px: 6 }}>
+        <Box sx={{ bgcolor: "#f5f5f5", minWidth: "170vh", px: 6 }}>
           <AnalisesHeader />
 
           {/* Cards de indicadores */}
-          <Box mt={2} sx={{ ml: "120px", mr: "40px" }}>
+          <Box mt={2} sx={{ ml: "60px", mr: "40px" }}>
             <IndicadoresCards indicadores={indicadores} />
           </Box>
 
@@ -282,7 +249,7 @@ const DashboardAnalises = () => {
           </Modal>
         </Box>
       </Fade>
-    </>
+    </PageLayout>
   );
 };
 

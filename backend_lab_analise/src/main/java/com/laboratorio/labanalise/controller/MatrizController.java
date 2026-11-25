@@ -30,6 +30,23 @@ public class MatrizController {
         return ResponseEntity.ok().body(matrizs);
     }
 
+    @GetMapping(path="/{id}")
+    public ResponseEntity<Matriz> buscarMatriz(@PathVariable Long id) {
+        Matriz matriz = service.buscarPorId(id);
+        if (matriz == null) return ResponseEntity.notFound().build();
+        return ResponseEntity.ok(matriz);
+    }
+
+    @PutMapping(path="/{id}")
+    public ResponseEntity<Matriz> atualizarMatriz(@PathVariable Long id, @RequestBody Matriz dadosAtualizados) {
+        Matriz existente = service.buscarPorId(id);
+        if (existente == null) return ResponseEntity.notFound().build();
+
+        existente.setNomeMatriz(dadosAtualizados.getNomeMatriz());
+
+        return ResponseEntity.ok(service.salvar(existente));
+    }
+
     @DeleteMapping(path="/{id}")
     public ResponseEntity<Matriz> deletarMatriz(@PathVariable Long id) {
         service.remover(id);

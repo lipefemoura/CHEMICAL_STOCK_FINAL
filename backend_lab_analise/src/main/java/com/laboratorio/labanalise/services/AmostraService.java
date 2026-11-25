@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.laboratorio.labanalise.DTO.AmostraComAnaliseDTO;
 import com.laboratorio.labanalise.DTO.AmostraDTO;
 import com.laboratorio.labanalise.DTO.AnalitoSubtipoDTO;
+import com.laboratorio.labanalise.DTO.TendenciaMensalDTO;
 import com.laboratorio.labanalise.DTO.projection.StatusAmostraCountProjection;
 import com.laboratorio.labanalise.model.Amostra;
 import com.laboratorio.labanalise.model.AmostraAnalito;
@@ -46,6 +47,14 @@ public class AmostraService {
 
     @Autowired
     private AnaliseRepository analiseRepository;
+
+    // Amostras atrasadas por mês do calendário — usada no gráfico de
+    // Tendências da Home.
+    public List<TendenciaMensalDTO> tendenciasAtrasadas() {
+        return amostraRepository.contarAtrasadasPorMes().stream()
+                .map(row -> new TendenciaMensalDTO(((Number) row[0]).intValue(), ((Number) row[1]).longValue()))
+                .toList();
+    }
 
     public Amostra salvar(Amostra amostra) {
         return amostraRepository.save(amostra);

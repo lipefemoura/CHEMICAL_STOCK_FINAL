@@ -5,6 +5,7 @@ import {
   aprovarReserva,
   negarReserva,
 } from "../../services/ReservaLaboratorioService";
+import { formatarData } from "../../utils/formatarData";
 
 export default function AprovacaoReservaPage() {
   const { id } = useParams();
@@ -86,10 +87,10 @@ export default function AprovacaoReservaPage() {
           <strong>Equipamento:</strong> {reserva.equipamento?.nome}
         </p>
         <p>
-          <strong>Data Início:</strong> {reserva.dataInicio}
+          <strong>Data Início:</strong> {formatarData(reserva.dataInicio)}
         </p>
         <p>
-          <strong>Data Fim:</strong> {reserva.dataFim}
+          <strong>Data Fim:</strong> {formatarData(reserva.dataFim)}
         </p>
 
         <div

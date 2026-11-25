@@ -7,12 +7,11 @@ function AmostraCardContainer({ amostras = [] }) {
     <Box
       sx={{
         backgroundColor: 'white',
-        padding: 2, // Reduzido de 3 para 2
+        padding: 2,
         borderRadius: 3,
         boxShadow: 2,
         width: '100%',
-        maxWidth: '300px', // Reduzido de 400px para 300px
-        maxHeight: '350px', // Adicionada altura máxima
+        height: '100%',
         textAlign: 'center',
         transition: 'box-shadow 0.3s ease',
         '&:hover': { boxShadow: 4 },

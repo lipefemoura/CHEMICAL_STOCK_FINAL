@@ -3,6 +3,8 @@ package com.laboratorio.labanalise.services;
 import com.laboratorio.labanalise.model.Analito;
 import com.laboratorio.labanalise.DTO.AnalitoListDTO;
 import com.laboratorio.labanalise.DTO.TipoAnalitoDto; // Certifique-se de que este DTO esteja criado
+import com.laboratorio.labanalise.exceptions.AnalitoVinculadoException;
+import com.laboratorio.labanalise.repositories.AmostraAnalitoRepository;
 import com.laboratorio.labanalise.repositories.AnalitoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -17,11 +19,27 @@ public class AnalitoService {
     @Autowired
     private AnalitoRepository repository;
 
+    @Autowired
+    private AmostraAnalitoRepository amostraAnalitoRepository;
+
     public Analito salvar(Analito analito) {
         return repository.save(analito);
     }
 
     public void remover(Long id) {
+        Analito analito = repository.findById(id).orElse(null);
+        if (analito == null) {
+            repository.deleteById(id);
+            return;
+        }
+
+        long vinculos = amostraAnalitoRepository.countByAnalitoId(id);
+        if (vinculos > 0) {
+            throw new AnalitoVinculadoException(
+                    "O analito \"" + analito.getClassificacao() + "\" não pode ser excluído porque está vinculado a "
+                            + vinculos + " amostra(s).");
+        }
+
         repository.deleteById(id);
     }
 
@@ -47,7 +65,8 @@ public class AnalitoService {
     }
     
     public Long buscarIdPorClassificacao(String classificacao) {
-        return repository.findIdByClassificacao(classificacao);
+        List<Long> ids = repository.findIdsByClassificacao(classificacao);
+        return ids.isEmpty() ? null : ids.get(0);
     }
 
     public List<Analito> buscarAnalitosPorIds(List<Long> ids) {

@@ -1,17 +1,33 @@
 // ProcedimentoExcluirOverlay.js
-import React from 'react';
-import { Box, Button, Modal, Typography } from '@mui/material';
+import React, { useState } from 'react';
+import { Alert, Box, Button, Modal, Typography } from '@mui/material';
 
 const ProcedimentoExcluirOverlay = ({ open, onClose, onDelete, procedimento }) => {
-    const handleDelete = () => {
-        if (onDelete && typeof onDelete === 'function') {
-            onDelete(procedimento.id); // Passa o ID do procedimento para a função de delete
+    const [erro, setErro] = useState('');
+    const [excluindo, setExcluindo] = useState(false);
+
+    const handleClose = () => {
+        setErro('');
+        onClose();
+    };
+
+    const handleDelete = async () => {
+        setErro('');
+        setExcluindo(true);
+        try {
+            if (onDelete && typeof onDelete === 'function') {
+                await onDelete(procedimento.id);
+            }
+            onClose();
+        } catch (error) {
+            setErro(error?.mensagem || 'Não foi possível excluir o procedimento.');
+        } finally {
+            setExcluindo(false);
         }
-        onClose(); // Fecha o overlay após a exclusão
     };
 
     return (
-        <Modal open={open} onClose={onClose}>
+        <Modal open={open} onClose={handleClose}>
             <Box
                 sx={{
                     position: 'absolute',
@@ -29,15 +45,34 @@ const ProcedimentoExcluirOverlay = ({ open, onClose, onDelete, procedimento }) =
                     Confirmar Exclusão
                 </Typography>
                 <Typography sx={{ mt: 2 }}>
-                    Você tem certeza que deseja excluir o procedimento "{procedimento.nome}"?
+                    Você tem certeza que deseja excluir o procedimento "{procedimento.nomeProcedimento}"?
                 </Typography>
+                {erro && (
+                    <Alert severity="error" sx={{ mt: 2 }}>
+                        {erro}
+                    </Alert>
+                )}
                 <Box sx={{ mt: 3, display: 'flex', justifyContent: 'flex-end' }}>
-                    <Button variant="outlined" color="primary" onClick={onClose}>
-                        Cancelar
-                    </Button>
-                    <Button variant="contained" color="error" onClick={handleDelete} sx={{ ml: 2 }}>
-                        Excluir
-                    </Button>
+                    {erro ? (
+                        <Button variant="contained" color="primary" onClick={handleClose}>
+                            Entendi
+                        </Button>
+                    ) : (
+                        <>
+                            <Button variant="outlined" color="primary" onClick={handleClose}>
+                                Cancelar
+                            </Button>
+                            <Button
+                                variant="contained"
+                                color="error"
+                                onClick={handleDelete}
+                                disabled={excluindo}
+                                sx={{ ml: 2 }}
+                            >
+                                {excluindo ? 'Excluindo...' : 'Excluir'}
+                            </Button>
+                        </>
+                    )}
                 </Box>
             </Box>
         </Modal>

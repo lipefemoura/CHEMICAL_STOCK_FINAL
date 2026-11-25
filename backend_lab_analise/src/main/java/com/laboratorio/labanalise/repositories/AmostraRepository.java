@@ -14,4 +14,9 @@ public interface AmostraRepository extends JpaRepository<Amostra, Long> {
     List<StatusAmostraCountProjection> countAmostrasByStatus();
 
     List<Amostra> findByAnaliseId(Long analiseId);
+
+    // Amostras atrasadas por mês do calendário (1-12) — usada no gráfico de
+    // Tendências da Home.
+    @Query(value = "SELECT MONTH(prazo_finalizacao) AS mes, COUNT(*) AS quantidade FROM amostra WHERE status = 'ATRASADA' GROUP BY MONTH(prazo_finalizacao) ORDER BY mes", nativeQuery = true)
+    List<Object[]> contarAtrasadasPorMes();
 }

@@ -1,15 +1,17 @@
-import React from "react";
+import { useEffect } from "react";
 import { Navigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 const PrivateRoute = ({ children }) => {
-  const token = localStorage.getItem("token");
-  const tokenExp = localStorage.getItem("tokenExp");
+  const { isAuthenticated, logout } = useAuth();
 
-  // 🔹 Se não tiver token ou se já expirou → redireciona
-  if (!token || !tokenExp || Date.now() > Number(tokenExp)) {
-    localStorage.removeItem("token");
-    localStorage.removeItem("tokenExp");
-    localStorage.removeItem("nome"); // opcional, caso salve o nome também
+  useEffect(() => {
+    if (!isAuthenticated) {
+      logout();
+    }
+  }, [isAuthenticated, logout]);
+
+  if (!isAuthenticated) {
     return <Navigate to="/loginPage" replace />;
   }
 

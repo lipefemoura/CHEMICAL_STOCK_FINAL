@@ -1,8 +1,12 @@
 // src/services/ProcedimentoService.js
-import{ apiGet, apiPost, apiPut, apiDelete } from "./api";
+import{ apiGet, apiPost, apiPut, apiPatch, apiDelete } from "./api";
 
 export const getProcedimentos = async () => {
   return apiGet("/procedimento/select");
+};
+
+export const getTodosProcedimentos = async () => {
+  return apiGet("/procedimento");
 };
 
 export const getAnalitos = async () => {
@@ -19,6 +23,10 @@ export async function salvarProcedimento(procedimentoPayload) {
 
 export async function atualizarProcedimento(id, procedimentoPayload) {
   return apiPut(`/procedimento/${id}`, procedimentoPayload);
+}
+
+export async function atualizarProcedimentoParcial(id, dadosParciais) {
+  return apiPatch(`/procedimento/${id}`, dadosParciais);
 }
 
 export async function deleteProcedimento(id) {

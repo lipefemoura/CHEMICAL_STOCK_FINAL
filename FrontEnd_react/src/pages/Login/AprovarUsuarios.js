@@ -9,7 +9,7 @@ const AprovarUsuario = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    axios.get(`http://localhost:8080/usuarios/pendentes/${id}`)
+    axios.get(`${process.env.REACT_APP_API_URL}/usuarios/pendentes/${id}`)
       .then(response => {
         setUsuario(response.data);
         setLoading(false);
@@ -21,7 +21,7 @@ const AprovarUsuario = () => {
   }, [id]);
 
   const handleAprovar = () => {
-    axios.put(`http://localhost:8080/usuarios/aprovar/${id}`)
+    axios.put(`${process.env.REACT_APP_API_URL}/usuarios/aprovar/${id}`)
       .then(() => {
         alert("Usuário aprovado com sucesso!");
         navigate("/loginPage"); // redireciona após aprovar
@@ -30,7 +30,7 @@ const AprovarUsuario = () => {
   };
 
   const handleNegar = () => {
-    axios.put(`http://localhost:8080/usuarios/negar/${id}`)
+    axios.put(`${process.env.REACT_APP_API_URL}/usuarios/negar/${id}`)
       .then(() => {
         alert("Usuário negado com sucesso!");
         navigate("/loginPage"); // redireciona após negar

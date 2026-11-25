@@ -1,10 +1,10 @@
 
 import { FaEye, FaEdit, FaTrashAlt } from 'react-icons/fa';
 import React, { useEffect, useState } from 'react';
-import MenuIcon from '@mui/icons-material/Menu';
 import FilterOverlay from '../components/FilterOverlay';
 import { useNavigate } from 'react-router-dom';
-import SideBar from '../components/SideBar'; // Importe o novo componente
+import PageLayout from '../components/PageLayout';
+import { getAnalitos } from '../../services/AnalitoService';
 
 
 import {
@@ -20,8 +20,6 @@ import {
     Pagination,
     Paper,
     Box,
-    AppBar,
-    Toolbar,
     IconButton,
 } from '@mui/material';
 
@@ -29,63 +27,32 @@ import {
 
 
 
-const AnalysisTable = () => {
+const AnalitoTable = () => {
 
-    const [matrizes, setMatrizes] = useState([]);
+    const [analitos, setAnalitos] = useState([]);
 
     useEffect(() => {
-        // Função para buscar as matrizes do backend
-        const fetchMatrizes = async () => {
+        const fetchAnalitos = async () => {
             try {
-                const response = await fetch('http://localhost:8080/cadastroMatrizes'); // Certifique-se de que a URL está correta
-                const data = await response.json();
-                setMatrizes(data);
+                const data = await getAnalitos();
+                setAnalitos(data);
             } catch (error) {
-                console.error('Erro ao buscar matrizes:', error);
+                console.error('Erro ao buscar analitos:', error);
             }
         };
 
-        fetchMatrizes();
+        fetchAnalitos();
     }, []);
 
 
 
-    const [drawerOpen, setDrawerOpen] = useState(false); // Alterado para false, para que comece fechado
     const [showFilter, setShowFilter] = useState(false);
     const navigate = useNavigate();
 
-
-    const toggleDrawer = () => {
-        setDrawerOpen((prev) => !prev); // Alterna o estado da sidebar
-    };
-
-  
-
-   
     return (
-        <Box sx={{ display: 'flex' }}>
-            <AppBar position="fixed" sx={{ bgcolor: '#4CAF50', zIndex: (theme) => theme.zIndex.drawer + 1 }}>
-                <Toolbar>
-                    <IconButton edge="start" color="inherit" onClick={toggleDrawer}>
-                        <MenuIcon />
-                    </IconButton>
-                    <Typography
-                        variant="h6"
-                        noWrap
-                        component="div"
-                        sx={{ flexGrow: 1, textAlign: 'left' }}
-                    >
-                        Lista de Analitos
-                    </Typography>
-                </Toolbar>
-            </AppBar>
-
-            {/* Sidebar que agora usa o estado drawerOpen para controlar a visibilidade */}
-            <SideBar drawerOpen={drawerOpen} toggleDrawer={toggleDrawer} />
-
-            <Box component="main" sx={{ flexGrow: 1, p: 3, mt: 4 }}>
-                <Toolbar />
-
+        <PageLayout title="Lista de Analitos">
+            {({ toggleDrawer }) => (
+              <>
                 {/* Título da Página */}
                 <Box textAlign="center" mt={2} mb={2}>
                     <Typography variant="h4" component="h1" fontWeight="bold">
@@ -99,7 +66,7 @@ const AnalysisTable = () => {
                         color="success"
                         style={{ backgroundColor: '#4CAF50', color: '#fff', textTransform: 'none', fontWeight: 'bold' }}
                         startIcon={<span style={{ fontSize: '20px', fontWeight: 'bold' }}>+</span>}
-                        onClick={() => navigate('/matrizCadastro')} // Adicione esta linha para redirecionar
+                        onClick={() => navigate('/analitoCadastro')}
                     >
                         Cadastrar Analito
                     </Button>
@@ -131,7 +98,7 @@ const AnalysisTable = () => {
                             <TableHead>
                                 <TableRow style={{ backgroundColor: '#4CAF50' }}>
                                     {/* Cabeçalhos da tabela */}
-                                    {['ID', 'Nome', 'Ações'].map((header) => (
+                                    {['ID', 'Classificação', 'Tipo', 'Subtipos', 'Ações'].map((header) => (
                                         <TableCell key={header} style={{ color: '#fff', fontWeight: 'bold', fontSize: '16px', textAlign: 'center' }}>
                                             {header}
                                         </TableCell>
@@ -139,15 +106,17 @@ const AnalysisTable = () => {
                                 </TableRow>
                             </TableHead>
                             <TableBody>
-                                {matrizes.map((matriz) => (
+                                {analitos.map((analito) => (
                                     <TableRow
-                                        key={matriz.id}
+                                        key={analito.id}
                                         style={{ backgroundColor: '#fff', transition: 'background-color 0.3s' }}
                                         onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f1f1f1'}
                                         onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#fff'}
                                     >
-                                        <TableCell style={{ fontSize: '14px', textAlign: 'center' }}>{matriz.id}</TableCell>
-                                        <TableCell style={{ fontSize: '14px', textAlign: 'center' }}>{matriz.nomeMatriz}</TableCell>
+                                        <TableCell style={{ fontSize: '14px', textAlign: 'center' }}>{analito.id}</TableCell>
+                                        <TableCell style={{ fontSize: '14px', textAlign: 'center' }}>{analito.classificacao}</TableCell>
+                                        <TableCell style={{ fontSize: '14px', textAlign: 'center' }}>{analito.tipoAnalito}</TableCell>
+                                        <TableCell style={{ fontSize: '14px', textAlign: 'center' }}>{(analito.subtipos || []).join(', ')}</TableCell>
                                         <TableCell style={{ display: 'flex', justifyContent: 'center', gap: '10px' }}>
                                             <IconButton>
                                                 <FaEye style={{ color: '#666', fontSize: '18px' }} />
@@ -165,9 +134,10 @@ const AnalysisTable = () => {
                         </Table>
                     </TableContainer>
                 </Box>
-            </Box>
-        </Box>
+              </>
+            )}
+        </PageLayout>
     );
 };
 
-export default AnalysisTable;
+export default AnalitoTable;

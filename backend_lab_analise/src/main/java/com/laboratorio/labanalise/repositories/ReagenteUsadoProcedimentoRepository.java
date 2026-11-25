@@ -11,4 +11,8 @@ public interface ReagenteUsadoProcedimentoRepository extends JpaRepository<Reage
 
         List<ReagenteUsadoProcedimento> findByProcedimento(Procedimento procedimento);
 
+        long countByReagenteId(Long reagenteId);
+
+        long countByProcedimentoId(Long procedimentoId);
+
 }

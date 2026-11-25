@@ -1,18 +1,15 @@
 import React, { useState } from 'react';
 import {
-  Box, AppBar, Toolbar, IconButton,
+  Box,
   Typography, Button, TextField
 } from '@mui/material';
-import MenuIcon from '@mui/icons-material/Menu';
-import SideBar from '../components/SideBar.js';
+import PageLayout from '../components/PageLayout.js';
 import FeedbackDialog from '../components/FeedbackDialog.js';
 import { useNavigate } from 'react-router-dom';
 import Cliente from '../../models/ClienteModel.js';
-import { salvarCliente } from '../../services/ClienteService.js'; 
+import { salvarCliente } from '../../services/ClienteService.js';
 
-function ClienteCadastro({ onSuccess }) {
-  const [drawerOpen, setDrawerOpen] = useState(true);
-  const toggleDrawer = () => setDrawerOpen(prev => !prev);
+function ClienteCadastro({ onSuccess, embedded }) {
   const navigate = useNavigate();
 
   // 🔹 Estados dos campos
@@ -48,25 +45,7 @@ function ClienteCadastro({ onSuccess }) {
   const handleDialogClose = () => setDialogOpen(false);
 
   return (
-    <Box sx={{ display: 'flex' }}>
-      {/* 🔹 AppBar */}
-      <AppBar position="fixed" sx={{ bgcolor: '#4CAF50', zIndex: theme => theme.zIndex.drawer + 1 }}>
-        <Toolbar>
-          <IconButton edge="start" color="inherit" onClick={toggleDrawer}>
-            <MenuIcon />
-          </IconButton>
-          <Typography variant="h6" noWrap sx={{ flexGrow: 1 }}>
-            Cadastro de Clientes
-          </Typography>
-        </Toolbar>
-      </AppBar>
-
-      {/* 🔹 Sidebar */}
-      <SideBar drawerOpen={drawerOpen} toggleDrawer={toggleDrawer} />
-
-      {/* 🔹 Conteúdo principal */}
-      <Box component="main" sx={{ flexGrow: 1, p: 3, mt: 4 }}>
-        <Toolbar />
+    <PageLayout title="Cadastro de Clientes" embedded={embedded}>
         <Box
           sx={{
             backgroundColor: 'white',
@@ -133,10 +112,9 @@ function ClienteCadastro({ onSuccess }) {
             </Box>
           </form>
         </Box>
-      </Box>
 
       <FeedbackDialog open={dialogOpen} message={dialogMessage} onClose={handleDialogClose} />
-    </Box>
+    </PageLayout>
   );
 }
 

@@ -1,9 +1,6 @@
 import React, { useState } from 'react';
 import {
     Box,
-    AppBar,
-    Toolbar,
-    IconButton,
     Typography,
     Button,
     Stepper,
@@ -14,8 +11,7 @@ import {
     DialogContent,
     DialogActions,
 } from '@mui/material';
-import MenuIcon from '@mui/icons-material/Menu';
-import SideBar from '../components/SideBar.js';
+import PageLayout from '../components/PageLayout.js';
 import { useNavigate } from 'react-router-dom';
 import AmostraCadastro from './AmostraCadastro';
 import AnaliseCadastro from './AnaliseCadastro';
@@ -49,7 +45,7 @@ function CadastrarProcesso() {
     };
 
     const renderStepContent = (stepIndex) => {
-        const props = { onSuccess: handleNext }; // passo função para avançar
+        const props = { onSuccess: handleNext, embedded: true };
         switch (stepIndex) {
             case 0: return <ClienteCadastro {...props} />;
             case 1: return <ContratoCadastro {...props} />;
@@ -63,41 +59,25 @@ function CadastrarProcesso() {
     };
 
     return (
-        <Box sx={{ display: "flex" }}>
-            <AppBar position="fixed" sx={{ bgcolor: "#4CAF50", zIndex: theme => theme.zIndex.drawer + 1 }}>
-                <Toolbar>
-                    <IconButton edge="start" color="inherit">
-                        <MenuIcon />
-                    </IconButton>
-                    <Typography variant="h6" sx={{ flexGrow: 1 }}>
-                        Cadastrar Processo
-                    </Typography>
-                </Toolbar>
-            </AppBar>
+        <PageLayout title="Cadastrar Processo">
+            <Typography variant="h4" gutterBottom>Cadastrar Processo</Typography>
 
-            <SideBar drawerOpen={true} toggleDrawer={() => {}} />
+            <Stepper activeStep={activeStep} alternativeLabel>
+                {steps.map((label, index) => (
+                    <Step key={index}><StepLabel>{label}</StepLabel></Step>
+                ))}
+            </Stepper>
 
-            <Box component="main" sx={{ flexGrow: 1, p: 3, mt: 4 }}>
-                <Toolbar />
-                <Typography variant="h4" gutterBottom>Cadastrar Processo</Typography>
+            <Box sx={{ mt: 4 }}>{renderStepContent(activeStep)}</Box>
 
-                <Stepper activeStep={activeStep} alternativeLabel>
-                    {steps.map((label, index) => (
-                        <Step key={index}><StepLabel>{label}</StepLabel></Step>
-                    ))}
-                </Stepper>
-
-                <Box sx={{ mt: 4 }}>{renderStepContent(activeStep)}</Box>
-
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 4 }}>
-                    <Button disabled={activeStep === 0} onClick={handleBack}>Voltar</Button>
-                    <Button
-                        variant="contained"
-                        onClick={activeStep === steps.length - 1 ? handleFinish : handleNext}
-                    >
-                        {activeStep === steps.length - 1 ? 'Finalizar' : 'Próximo'}
-                    </Button>
-                </Box>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 4 }}>
+                <Button disabled={activeStep === 0} onClick={handleBack}>Voltar</Button>
+                <Button
+                    variant="contained"
+                    onClick={activeStep === steps.length - 1 ? handleFinish : handleNext}
+                >
+                    {activeStep === steps.length - 1 ? 'Finalizar' : 'Próximo'}
+                </Button>
             </Box>
 
             <Dialog open={dialogOpen} onClose={handleCloseDialog}>
@@ -107,7 +87,7 @@ function CadastrarProcesso() {
                     <Button onClick={handleCloseDialog} color="primary">OK</Button>
                 </DialogActions>
             </Dialog>
-        </Box>
+        </PageLayout>
     );
 }
 

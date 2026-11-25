@@ -31,6 +31,19 @@ public class ClienteController {
         return ResponseEntity.ok().body(clientes);
     }
 
+    @PutMapping(path="/{id}")
+    public ResponseEntity<Cliente> atualizarCliente(@PathVariable Long id, @RequestBody Cliente dadosAtualizados) {
+        Cliente existente = service.buscarPorId(id);
+        if (existente == null) return ResponseEntity.notFound().build();
+
+        existente.setNome(dadosAtualizados.getNome());
+        existente.setEmail(dadosAtualizados.getEmail());
+        existente.setCNPJ(dadosAtualizados.getCNPJ());
+        existente.setTelefone(dadosAtualizados.getTelefone());
+
+        return ResponseEntity.ok(service.salvar(existente));
+    }
+
     @DeleteMapping(path="/{id}")
     public ResponseEntity<Cliente> deletarCliente(@PathVariable Long id) {
         service.remover(id);

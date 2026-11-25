@@ -47,7 +47,7 @@ function AmostraCardMenu({ dataVencimento, nome, diasParaVencer, endereco }) {
           {dia}
         </Typography>
       </Box>
-      <Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 0.3 }}>
+      <Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 0.3, textAlign: 'left' }}>
         <Typography variant="body2" sx={{ fontWeight: 'bold' }}>
           {nome}
         </Typography>

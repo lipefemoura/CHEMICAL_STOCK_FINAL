@@ -1,9 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
     Box,
-    AppBar,
-    Toolbar,
-    IconButton,
     Typography,
     Button,
     TextField,
@@ -16,13 +13,14 @@ import {
     DialogActions,
     LinearProgress,
 } from '@mui/material';
-import MenuIcon from '@mui/icons-material/Menu';
-import SideBar from '../components/SideBar.js';
+import PageLayout from '../components/PageLayout.js';
 import FeedbackDialog from '../components/FeedbackDialog.js';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { getMatrizes } from '../../services/MatrizService';
+import { getTodosProcedimentos } from '../../services/ProcedimentoService';
+import { salvarAnalise } from '../../services/AnaliseService';
 
 function ContCadastroAnalise() {
-    const [drawerOpen, setDrawerOpen] = useState(true);
     const [openConfirm, setOpenConfirm] = useState(false);
     const [clientes, setClientes] = useState([]); // Para armazenar os clientes
     const navigate = useNavigate();
@@ -58,25 +56,10 @@ function ContCadastroAnalise() {
     const [dialogOpen, setDialogOpen] = useState(false);
     const [dialogMessage, setDialogMessage] = useState('');
 
-    const toggleDrawer = () => {
-        setDrawerOpen((prev) => !prev);
-    };
-
     const fetchMatrizes = async () => {
-        console.log("Buscando matrizes...");
         try {
-            const response = await fetch('http://localhost:8080/matriz');
-            console.log("Status da resposta:", response.status);
-            const responseText = await response.text(); // Captura a resposta como texto
-            console.log("Conteúdo da resposta:", responseText); // Log do conteúdo
-
-            if (response.ok) {
-                const data = JSON.parse(responseText); // Tenta parsear para JSON
-                console.log("Dados das matrizes:", data);
-                setMatrizes(data);
-            } else {
-                console.error('Erro ao buscar matrizes:', responseText);
-            }
+            const data = await getMatrizes();
+            setMatrizes(data);
         } catch (error) {
             console.error('Erro ao conectar ao backend:', error);
         }
@@ -86,13 +69,8 @@ function ContCadastroAnalise() {
 
     const fetchProcedures = async () => {
         try {
-            const response = await fetch('http://localhost:8080/procedimento'); // Endpoint que retorna todos os procedimentos
-            if (response.ok) {
-                const data = await response.json();
-                setProcedures(data); // Armazena a lista de procedimentos no estado
-            } else {
-                console.error('Erro ao buscar procedimentos');
-            }
+            const data = await getTodosProcedimentos();
+            setProcedures(data); // Armazena a lista de procedimentos no estado
         } catch (error) {
             console.error('Erro ao conectar ao backend:', error);
         }
@@ -122,20 +100,9 @@ function ContCadastroAnalise() {
         };
     
         try {
-            const response = await fetch("http://localhost:8080/analise", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(data),
-            });
-    
-            if (response.ok) {
-                const result = await response.json();
-                console.log("Análise cadastrada com sucesso:", result);
-                setDialogMessage("Análise cadastrada com sucesso!");
-                setDialogOpen(true);
-            } else {
-                throw new Error("Erro ao cadastrar análise");
-            }
+            await salvarAnalise(data);
+            setDialogMessage("Análise cadastrada com sucesso!");
+            setDialogOpen(true);
         } catch (error) {
             console.error("Erro:", error);
             setDialogMessage("Erro ao cadastrar análise. Tente novamente.");
@@ -154,22 +121,7 @@ function ContCadastroAnalise() {
     };
 
     return (
-        <Box sx={{ display: 'flex' }}>
-            <AppBar position="fixed" sx={{ bgcolor: '#4CAF50', zIndex: (theme) => theme.zIndex.drawer + 1 }}>
-                <Toolbar>
-                    <IconButton edge="start" color="inherit" onClick={toggleDrawer}>
-                        <MenuIcon />
-                    </IconButton>
-                    <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
-                        Cadastro de Análises
-                    </Typography>
-                </Toolbar>
-            </AppBar>
-
-            <SideBar drawerOpen={drawerOpen} toggleDrawer={toggleDrawer} />
-
-            <Box component="main" sx={{ flexGrow: 1, p: 3, mt: 4 }}>
-                <Toolbar />
+        <PageLayout title="Cadastro de Análises">
                 <Box
                     sx={{
                         backgroundColor: 'white',
@@ -310,8 +262,7 @@ function ContCadastroAnalise() {
 
                 </Box>
                 <FeedbackDialog open={dialogOpen} message={dialogMessage} onClose={handleDialogClose} />
-            </Box>
-        </Box>
+        </PageLayout>
 
     );
 }

@@ -1,12 +1,12 @@
 import { FaEye, FaEdit, FaTrashAlt } from 'react-icons/fa';
 import React, { useEffect, useState } from 'react';
-import MenuIcon from '@mui/icons-material/Menu';
 import { useNavigate } from 'react-router-dom';
-import SideBar from '../components/SideBar';
+import PageLayout from '../components/PageLayout';
 import ProcedimentoDetailOverlay from '../components/procedimentosListaIcons/ProcedimentoDetailOverlay';
 import ProcedimentoEditOverlay from '../components/procedimentosListaIcons/ProcedimentoEditOverlay';
 import ProcedimentoExcluirOverlay from '../components/procedimentosListaIcons/ProcedimentoExcluirOverlay';
-import { getProcedimentos, deleteProcedimento } from '../../services/ProcedimentoService.js';
+import { getTodosProcedimentos, deleteProcedimento } from '../../services/ProcedimentoService.js';
+import { formatarData } from '../../utils/formatarData';
 
 import {
     Table,
@@ -17,8 +17,6 @@ import {
     TableRow,
     Button,
     Box,
-    AppBar,
-    Toolbar,
     IconButton,
     Typography,
     Paper,
@@ -31,13 +29,8 @@ const ProcedimentoLista = () => {
     const [editOverlayOpen, setEditOverlayOpen] = useState(false);
     const [procedimentoToEdit, setProcedimentoToEdit] = useState(null);
     const [open, setOpen] = useState(false);
-    
-    const navigate = useNavigate();
-    const [drawerOpen, setDrawerOpen] = useState(false);
 
-    const toggleDrawer = () => {
-        setDrawerOpen((prev) => !prev);
-    };
+    const navigate = useNavigate();
 
     const handleOpenDeleteOverlay = (procedimento) => {
         setSelectedProcedimento(procedimento);
@@ -50,18 +43,8 @@ const ProcedimentoLista = () => {
     };
 
     const handleDeleteProcedimento = async (id) => {
-        try {
-            const success = await deleteProcedimento(id);
-            if (success) {
-                console.log('Procedimento excluído com sucesso');
-                setProcedimentos(prev => prev.filter(p => p.id !== id));
-            } else {
-                console.error('Erro ao excluir o Procedimento');
-            }
-        } catch (error) {
-            console.error('Erro ao excluir Procedimento:', error);
-        }
-
+        await deleteProcedimento(id);
+        setProcedimentos(prev => prev.filter(p => p.id !== id));
         handleCloseDeleteOverlay();
     };
 
@@ -71,7 +54,6 @@ const ProcedimentoLista = () => {
     };
 
     const handleSave = (updatedProcedimento) => {
-        console.log("Procedimento salvo:", updatedProcedimento);
         setEditOverlayOpen(false);
         // Atualiza lista local
         setProcedimentos(prev =>
@@ -85,8 +67,8 @@ const ProcedimentoLista = () => {
     useEffect(() => {
         const fetchProcedimentos = async () => {
             try {
-                const data = await getProcedimentos();
-                setProcedimentos(data || []);
+                const data = await getTodosProcedimentos();
+                setProcedimentos(Array.isArray(data) ? data : []);
             } catch (error) {
                 console.error('Erro ao buscar procedimentos:', error);
             }
@@ -96,23 +78,7 @@ const ProcedimentoLista = () => {
     }, []);
 
     return (
-        <Box sx={{ display: 'flex' }}>
-            <AppBar position="fixed" sx={{ bgcolor: '#4CAF50', zIndex: (theme) => theme.zIndex.drawer + 1 }}>
-                <Toolbar>
-                    <IconButton edge="start" color="inherit" onClick={toggleDrawer}>
-                        <MenuIcon />
-                    </IconButton>
-                    <Typography variant="h6" noWrap component="div" sx={{ flexGrow: 1, textAlign: 'left' }}>
-                        Lista de Procedimentos
-                    </Typography>
-                </Toolbar>
-            </AppBar>
-
-            <SideBar drawerOpen={drawerOpen} toggleDrawer={toggleDrawer} />
-
-            <Box component="main" sx={{ flexGrow: 1, p: 3, mt: 4 }}>
-                <Toolbar />
-
+        <PageLayout title="Lista de Procedimentos">
                 <Box textAlign="center" mt={2} mb={2}>
                     <Typography variant="h4" component="h1" fontWeight="bold">
                         Lista de Procedimentos
@@ -152,7 +118,7 @@ const ProcedimentoLista = () => {
                                         onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#fff'}
                                     >
                                         <TableCell style={{ fontSize: '14px', textAlign: 'center' }}>{procedimento.nomeProcedimento}</TableCell>
-                                        <TableCell style={{ fontSize: '14px', textAlign: 'center' }}>{procedimento.dataCadastro}</TableCell>
+                                        <TableCell style={{ fontSize: '14px', textAlign: 'center' }}>{formatarData(procedimento.dataCadastro)}</TableCell>
                                         <TableCell style={{ display: 'flex', justifyContent: 'center', gap: '10px' }}>
                                             <IconButton onClick={() => { handleOpen(); setSelectedProcedimento(procedimento); }}>
                                                 <FaEye style={{ color: '#666', fontSize: '18px' }} />
@@ -194,8 +160,7 @@ const ProcedimentoLista = () => {
                         </Table>
                     </TableContainer>
                 </Box>
-            </Box>
-        </Box>
+        </PageLayout>
     );
 };
 

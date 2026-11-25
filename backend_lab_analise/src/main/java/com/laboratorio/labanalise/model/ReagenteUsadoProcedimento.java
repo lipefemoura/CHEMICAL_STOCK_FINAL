@@ -1,5 +1,6 @@
 package com.laboratorio.labanalise.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.io.Serializable;
 import java.time.LocalDate;
@@ -53,6 +54,7 @@ public class ReagenteUsadoProcedimento implements Serializable {
         this.reagente = reagente;
     }
 
+    @JsonIgnore
     public Procedimento getProcedimento() {
         return procedimento;
     }

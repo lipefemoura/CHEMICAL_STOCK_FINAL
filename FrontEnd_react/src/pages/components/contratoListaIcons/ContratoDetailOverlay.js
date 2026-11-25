@@ -2,6 +2,7 @@ import React, { useState,useEffect } from 'react';
 import { Box, Modal, Typography, IconButton, Button, TextField,Autocomplete } from '@mui/material';
 import { FaTimes } from 'react-icons/fa';
 import jsPDF from 'jspdf';
+import { formatarData } from '../../../utils/formatarData';
 
 const ContratoDetailOverlay = ({ open, onClose, contratos }) => {
     const [quantidadeGuiasContrato, setQuantidadeGuiasContrato] = useState(1);
@@ -24,8 +25,8 @@ const ContratoDetailOverlay = ({ open, onClose, contratos }) => {
             // Adiciona informações dentro do quadrado
             doc.text(`Número Contrato: ${contratos.numeroContrato}`, x + 5, y + 10);
             doc.text(`Nome Contrato: ${contratos.nomeContrato}`, x + 5, y + 20);
-            doc.text(`Data Contrato: ${contratos.dataContrato}`, x + 5, y + 30);
-            doc.text(`Data Entrega: ${contratos.dataEntrega}`, x + 5, y + 40);
+            doc.text(`Data Contrato: ${formatarData(contratos.dataContrato)}`, x + 5, y + 30);
+            doc.text(`Data Entrega: ${formatarData(contratos.dataEntrega)}`, x + 5, y + 40);
             doc.text(`Qtd Análises: ${contratos.quantidadeAnalises}`, x + 5, y + 50);
             doc.text(`Observação: ${contratos.observacao || 'N/A'}`, x + 5, y + 60);
             doc.text(`Status Contrato: ${contratos.statusContrato}`, x + 5, y + 70);
@@ -81,10 +82,10 @@ const ContratoDetailOverlay = ({ open, onClose, contratos }) => {
                     <strong>Nome do Contrato:</strong> {contratos.nomeContrato}
                 </Typography>
                 <Typography variant="body1">
-                    <strong>Data do Contrato:</strong> {contratos.dataContrato}
+                    <strong>Data do Contrato:</strong> {formatarData(contratos.dataContrato)}
                 </Typography>
                 <Typography variant="body1">
-                    <strong>Data de Entrega:</strong> {contratos.dataEntrega}
+                    <strong>Data de Entrega:</strong> {formatarData(contratos.dataEntrega)}
                 </Typography>
                 <Typography variant="body1">
                     <strong>Quantidade de Análises:</strong> {contratos.quantidadeAnalises}

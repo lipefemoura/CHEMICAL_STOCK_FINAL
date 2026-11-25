@@ -6,7 +6,12 @@ import AnaliseDetailOverlay from "../../components/analiseListaIcons/AnaliseDeta
 import AnaliseEditOverlay from "../../components/analiseListaIcons/AnaliseEditOverlay";
 import AnaliseExcluirOverlay from "../../components/analiseListaIcons/AnaliseExcluirOverlay";
 import OverlayFiltroAnalise from "./OverlayFiltroAnalise";
-import axios from "axios";
+import {
+  getAnalises,
+  buscarAnalisePorNome,
+  deleteAnalise,
+} from "../../../services/AnaliseService";
+import { formatarData } from "../../../utils/formatarData";
 
 const ListaAnalisesCompleta = ({ analises, onClose, onSave }) => {
   const [selectedAnalise, setSelectedAnalise] = useState(null);
@@ -18,33 +23,21 @@ const ListaAnalisesCompleta = ({ analises, onClose, onSave }) => {
   const [showFiltroOverlay, setShowFiltroOverlay] = useState(false);
 
   useEffect(() => {
-    if (searchTerm.trim() === "") {
-      axios
-        .get("http://localhost:8080/analise")
-        .then((res) => setFilteredAnalises(res.data))
-        .catch((err) => console.error(err));
-    } else {
-      axios
-        .get(
-          `http://localhost:8080/analise/buscarAnalise?nome=${encodeURIComponent(
-            searchTerm,
-          )}`,
-        )
-        .then((res) => setFilteredAnalises(res.data))
-        .catch((err) => console.error(err));
-    }
+    const buscar =
+      searchTerm.trim() === ""
+        ? getAnalises()
+        : buscarAnalisePorNome(searchTerm);
+
+    buscar
+      .then((data) => setFilteredAnalises(data))
+      .catch((err) => console.error(err));
   }, [searchTerm]);
 
   const handleConfirmDelete = async () => {
-    const response = await fetch(
-      `http://localhost:8080/analise/${selectedAnalise.id}`,
-      { method: "DELETE" },
-    );
-
-    if (response.ok) {
-      console.log("Análise excluída com sucesso");
-    } else {
-      console.error("Erro ao excluir análise");
+    try {
+      await deleteAnalise(selectedAnalise.id);
+    } catch (error) {
+      console.error("Erro ao excluir análise", error);
     }
 
     setOpenDelete(false);
@@ -84,7 +77,7 @@ const ListaAnalisesCompleta = ({ analises, onClose, onSave }) => {
             }}
           />
           <button
-            onClick={() => console.log("Buscar clicado")}
+            onClick={() => {}}
             style={buttonStyle("#4CAF50")}
           >
             Buscar
@@ -130,7 +123,7 @@ const ListaAnalisesCompleta = ({ analises, onClose, onSave }) => {
                   <td style={tdStyle}>{a.nomeAnalise}</td>
                   <td style={tdStyle}>{a.matrizNome}</td>
                   <td style={tdStyle}>{a.contratoNome}</td>
-                  <td style={tdStyle}>{a.dataCadastro}</td>
+                  <td style={tdStyle}>{formatarData(a.dataCadastro)}</td>
                   <td style={tdStyle}>
                     <div
                       style={{

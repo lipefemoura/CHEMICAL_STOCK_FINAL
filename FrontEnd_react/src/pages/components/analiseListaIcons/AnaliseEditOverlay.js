@@ -5,6 +5,8 @@ import {
     Radio, TextField, Button
 } from '@mui/material';
 import { FaTimes } from 'react-icons/fa';
+import { getMatrizes } from '../../../services/MatrizService';
+import { atualizarAnaliseParcial } from '../../../services/AnaliseService';
 
 const AnaliseEditOverlay = ({ open, onClose, analise, onSave }) => {
 
@@ -24,13 +26,8 @@ const AnaliseEditOverlay = ({ open, onClose, analise, onSave }) => {
     // Função para buscar as matrizes
     const fetchMatrizes = async () => {
         try {
-            const response = await fetch('http://localhost:8080/matriz');
-            if (response.ok) {
-                const data = await response.json();
-                setMatrizes(data);
-            } else {
-                console.error('Erro ao buscar matrizes:', response.statusText);
-            }
+            const data = await getMatrizes();
+            setMatrizes(data);
         } catch (error) {
             console.error('Erro ao conectar ao backend:', error);
         }
@@ -100,35 +97,21 @@ const AnaliseEditOverlay = ({ open, onClose, analise, onSave }) => {
                 updatedData.procedimento = { id: editAnalise.procedimento.id };
             }
     
-            console.log("Dados que serão enviados:", updatedData);
     
-            const response = await fetch(`http://localhost:8080/analise/${editAnalise.id}`, {
-                method: 'PATCH',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(updatedData),
-            });
-    
-            if (response.ok) {
-                const updatedAnalise = await response.json();
-                if (typeof onSave === 'function') {
-                    onSave(updatedAnalise);
-                } else {
-                    console.warn("Função onSave não foi passada para o componente AnaliseEditOverlay");
-                }
-    
-                setMessage('Análise atualizada com sucesso!');
-                setTimeout(() => setMessage(''), 3000);
-                onClose();
+            const updatedAnalise = await atualizarAnaliseParcial(editAnalise.id, updatedData);
+
+            if (typeof onSave === 'function') {
+                onSave(updatedAnalise);
             } else {
-                const errorText = await response.text();
-                console.error('Erro ao atualizar análise:', errorText);
-                setMessage('Erro ao atualizar análise: ' + errorText);
+                console.warn("Função onSave não foi passada para o componente AnaliseEditOverlay");
             }
+
+            setMessage('Análise atualizada com sucesso!');
+            setTimeout(() => setMessage(''), 3000);
+            onClose();
         } catch (error) {
-            console.error('Erro ao fazer requisição:', error);
-            setMessage('Erro ao fazer requisição: ' + error.message);
+            console.error('Erro ao atualizar análise:', error);
+            setMessage('Erro ao atualizar análise: ' + (error?.mensagem || error?.message || ''));
         }
     };
     

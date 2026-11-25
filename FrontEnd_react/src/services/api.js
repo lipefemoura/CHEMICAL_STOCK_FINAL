@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "http://localhost:8080",
+  baseURL: process.env.REACT_APP_API_URL,
   headers: {
     "Content-Type": "application/json",
   },
@@ -35,8 +35,6 @@ export async function apiPost(endpoint, body) {
     return response.data;
   } catch (error) {
     handleApiError(error);
-        throw error; 
-
   }
 }
 
@@ -51,6 +49,21 @@ export async function apiPut(endpoint, body, isFormData = false) {
     const response = await api.put(endpoint, body, config);
     return response.data;
 
+  } catch (error) {
+    handleApiError(error);
+  }
+}
+
+export async function apiPatch(endpoint, body, isFormData = false) {
+  try {
+    const config = {};
+
+    if (isFormData) {
+      config.headers = { "Content-Type": "multipart/form-data" };
+    }
+
+    const response = await api.patch(endpoint, body, config);
+    return response.data;
   } catch (error) {
     handleApiError(error);
   }
@@ -71,10 +84,9 @@ function handleApiError(error) {
     localStorage.removeItem("token");
     localStorage.removeItem("tokenExp");
     window.location.href = "/loginPage";
-    return;
   }
 
-  // 👉 lança o JSON inteiro, não só uma string
+  // lança o JSON inteiro, não só uma string
   throw error.response?.data || {
     mensagem: error.message || "Erro inesperado",
   };

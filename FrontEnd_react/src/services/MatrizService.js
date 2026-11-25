@@ -5,6 +5,14 @@ export async function getMatrizes() {
   return apiGet("/matriz");
 }
 
+// Usado pela tela de listagem. O endpoint /cadastroMatrizes nunca existiu no
+// backend (nenhum controller mapeava essa rota) — toda chamada retornava 403
+// e derrubava a sessão do usuário. /matriz já devolve o formato esperado
+// ({id, nomeMatriz}), então reaproveitamos ele aqui.
+export async function getCadastroMatrizes() {
+  return apiGet("/matriz");
+}
+
 export async function getMatrizById(id) {
   return apiGet(`/matriz/${id}`);
 }

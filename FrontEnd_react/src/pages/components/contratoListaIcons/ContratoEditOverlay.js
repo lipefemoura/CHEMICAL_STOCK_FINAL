@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Box, Modal, Typography, IconButton, Button, TextField, Autocomplete,RadioGroup,Radio,FormControlLabel } from '@mui/material';
 import { FaTimes } from 'react-icons/fa';
 import jsPDF from 'jspdf';
+import { getClientes } from '../../../services/ClienteService';
+import { atualizarContratoParcial } from '../../../services/contratoService';
 
 
 
@@ -26,13 +28,8 @@ const ContratoEditOverlay = ({ open, onClose, contrato, onSave }) => {
     // Função para buscar os clientes
     const fetchClientes = async () => {
         try {
-            const response = await fetch('http://localhost:8080/cliente');
-            if (response.ok) {
-                const data = await response.json();
-                setClientes(data);
-            } else {
-                console.error('Erro ao buscar clientes:', response.statusText);
-            }
+            const data = await getClientes();
+            setClientes(data);
         } catch (error) {
             console.error('Erro ao conectar ao backend:', error);
         }
@@ -108,35 +105,21 @@ const ContratoEditOverlay = ({ open, onClose, contrato, onSave }) => {
                 updatedData.cliente = { id: selectedCliente.id };
             }
 
-            console.log("Dados que serão enviados:", updatedData);
 
-            const response = await fetch(`http://localhost:8080/contrato/${editContrato.id}`, {
-                method: 'PATCH',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(updatedData),
-            });
+            const updatedContrato = await atualizarContratoParcial(editContrato.id, updatedData);
 
-            if (response.ok) {
-                const updatedContrato = await response.json();
-                if (typeof onSave === 'function') {
-                    onSave(updatedContrato);
-                } else {
-                    console.warn("Função onSave não foi passada para o componente ContratoEditOverlay");
-                }
-
-                setMessage('Contrato atualizado com sucesso!');
-                setTimeout(() => setMessage(''), 3000);
-                onClose();
+            if (typeof onSave === 'function') {
+                onSave(updatedContrato);
             } else {
-                const errorText = await response.text();
-                console.error('Erro ao atualizar contrato:', errorText);
-                setMessage('Erro ao atualizar contrato: ' + errorText);
+                console.warn("Função onSave não foi passada para o componente ContratoEditOverlay");
             }
+
+            setMessage('Contrato atualizado com sucesso!');
+            setTimeout(() => setMessage(''), 3000);
+            onClose();
         } catch (error) {
-            console.error('Erro ao fazer requisição:', error);
-            setMessage('Erro ao fazer requisição: ' + error.message);
+            console.error('Erro ao atualizar contrato:', error);
+            setMessage('Erro ao atualizar contrato: ' + (error?.mensagem || error?.message || ''));
         }
     };
 

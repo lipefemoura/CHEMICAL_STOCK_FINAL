@@ -1,18 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import {
-  AppBar, Toolbar, Avatar, IconButton, Typography,
+  Avatar, IconButton, Typography,
   Container, Grid, Box, Divider, Tooltip, Card, CardContent, Paper
 } from '@mui/material';
 
-import MenuIcon from '@mui/icons-material/Menu';
 import PhotoCamera from '@mui/icons-material/PhotoCamera';
 import PersonIcon from '@mui/icons-material/Person';
 import WorkIcon from '@mui/icons-material/Work';
-import { Pencil } from "lucide-react";
+import EditIcon from '@mui/icons-material/Edit';
 
-import SideBar from '../components/SideBar';
+import PageLayout from '../components/PageLayout';
 import EditarUsuarioOverlay from './EditarUsuarioOverlay';
 import { getUsuarioLogado, atualizarFoto } from '../../services/usuarioService';
+import { formatarData } from '../../utils/formatarData';
 
 // 🔹 COMPONENTE PARA EXIBIÇÃO SOMENTE LEITURA
 const InfoRow = ({ label, value }) => (
@@ -27,7 +27,6 @@ const InfoRow = ({ label, value }) => (
 );
 
 const Perfil = () => {
-  const [drawerOpen, setDrawerOpen] = useState(false);
   const [usuario, setUsuario] = useState(null);
   const [preview, setPreview] = useState(null);
 
@@ -50,8 +49,6 @@ const Perfil = () => {
     carregar();
   }, []);
 
-  const toggleDrawer = () => setDrawerOpen(!drawerOpen);
-
   const handleImageChange = async (event) => {
     const file = event.target.files[0];
     if (!file) return;
@@ -73,31 +70,20 @@ const Perfil = () => {
 
   if (!usuario) {
     return (
-      <Typography sx={{ mt: 10, textAlign: "center" }}>
-        Carregando dados do usuário...
-      </Typography>
+      <PageLayout title="Perfil">
+        <Typography sx={{ mt: 10, textAlign: "center" }}>
+          Carregando dados do usuário...
+        </Typography>
+      </PageLayout>
     );
   }
 
   return (
-    <>
-      {/* Top Bar */}
-      <AppBar position="fixed" elevation={1} sx={{ bgcolor: "#1b5e20" }}>
-        <Toolbar>
-          <IconButton color="inherit" onClick={toggleDrawer}>
-            <MenuIcon />
-          </IconButton>
-          <Typography variant="h6">Perfil</Typography>
-        </Toolbar>
-      </AppBar>
-
-      <SideBar drawerOpen={drawerOpen} toggleDrawer={toggleDrawer} />
-
+    <PageLayout title="Perfil" contentSx={{ p: 0, mt: 0 }}>
       {/* Header Section */}
       <Paper
         elevation={0}
         sx={{
-          mt: 8,
           pb: 10,
           borderRadius: 0,
           background: "linear-gradient(to bottom, #f4f6f5 0%, #ffffff 100%)",
@@ -169,7 +155,7 @@ const Perfil = () => {
                     ":hover": { bgcolor: "#e0e0e0" }
                   }}
                 >
-                  <Pencil size={20} color="#1b5e20" />
+                  <EditIcon sx={{ fontSize: 20, color: "#1b5e20" }} />
                 </IconButton>
 
                 <Box display="flex" alignItems="center" mb={2}>
@@ -204,7 +190,7 @@ const Perfil = () => {
                     ":hover": { bgcolor: "#e0e0e0" }
                   }}
                 >
-                  <Pencil size={20} color="#1b5e20" />
+                  <EditIcon sx={{ fontSize: 20, color: "#1b5e20" }} />
                 </IconButton>
 
                 <Box display="flex" alignItems="center" mb={2}>
@@ -220,7 +206,7 @@ const Perfil = () => {
                 <InfoRow label="Cargo" value={usuario.cargo} />
                 <InfoRow
                   label="Data de Admissão"
-                  value={usuario.dataAdmissao}
+                  value={formatarData(usuario.dataAdmissao)}
                 />
               </CardContent>
             </Card>
@@ -236,7 +222,7 @@ const Perfil = () => {
           onClose={() => setEditarAberto(false)}
         />
       )}
-    </>
+    </PageLayout>
   );
 };
 

@@ -1,6 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Box, Button, TextField, Typography, Modal, Autocomplete, IconButton } from '@mui/material';
 import { FaPlus } from 'react-icons/fa';
+import {
+    getClassificacoesAnalito,
+    buscarIdPorClassificacao,
+    adicionarTipoSubtipoAnalito,
+} from '../../services/AnalitoService';
 
 const AnalitoExistenteCadastro = ({ open, handleClose }) => {
     const [classificacoes, setClassificacoes] = useState([]);
@@ -17,11 +22,7 @@ const AnalitoExistenteCadastro = ({ open, handleClose }) => {
 
     const fetchClassificacoes = async () => {
         try {
-            const response = await fetch('http://localhost:8080/analito/classificacoes');
-            if (!response.ok) {
-                throw new Error('Erro ao buscar classificações');
-            }
-            const data = await response.json();
+            const data = await getClassificacoesAnalito();
             setClassificacoes(data); // Certifique-se de que data é uma lista de strings
         } catch (error) {
             console.error('Erro ao buscar classificações:', error);
@@ -32,10 +33,7 @@ const AnalitoExistenteCadastro = ({ open, handleClose }) => {
     // Quando o usuário seleciona a classificação pelo nome
 const handleClassificacaoSelect = async (event, value) => {
     try {
-        const response = await fetch(`http://localhost:8080/analito/buscar-id?classificacao=${encodeURIComponent(value)}`);
-        if (!response.ok) throw new Error('Erro ao buscar ID da classificação');
-
-        const id = await response.json();
+        const id = await buscarIdPorClassificacao(value);
         setSelectedClassificacao(id); // Armazene o ID da classificação
     } catch (error) {
         console.error('Erro ao buscar ID da classificação:', error);
@@ -46,20 +44,10 @@ const handleClassificacaoSelect = async (event, value) => {
 const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-        const response = await fetch(`http://localhost:8080/analito/${selectedClassificacao}/adicionar`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                tipoAnalito,
-                subtipoAnalito,
-            }),
+        await adicionarTipoSubtipoAnalito(selectedClassificacao, {
+            tipoAnalito,
+            subtipoAnalito,
         });
-
-        if (!response.ok) {
-            throw new Error('Erro ao adicionar tipoAnalito');
-        }
 
         alert('Tipo e subtipo de analito adicionados com sucesso!');
         handleClose();

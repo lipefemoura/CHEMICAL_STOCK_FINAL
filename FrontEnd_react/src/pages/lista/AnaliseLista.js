@@ -1,13 +1,14 @@
 import { FaEye, FaEdit, FaTrashAlt } from "react-icons/fa";
 import React, { useEffect, useState } from "react";
-import MenuIcon from "@mui/icons-material/Menu";
 import { useNavigate } from "react-router-dom";
-import SideBar from "../components/SideBar";
+import PageLayout from "../components/PageLayout";
 import AnaliseDetailOverlay from "../components/analiseListaIcons/AnaliseDetailOverlay";
 import AnaliseEditOverlay from "../components/analiseListaIcons/AnaliseEditOverlay";
 import AnaliseExcluirOverlay from "../components/analiseListaIcons/AnaliseExcluirOverlay";
 import { tabelaEstilo } from "../../styles/tabelaEstilo.js";
 import { getAnalises, deleteAnalise } from "../../services/AnaliseService.js";
+import { formatarData } from "../../utils/formatarData";
+import { useAuth } from "../../context/AuthContext";
 
 import {
   Table,
@@ -18,8 +19,6 @@ import {
   TableRow,
   Button,
   Box,
-  AppBar,
-  Toolbar,
   IconButton,
   Typography,
   Paper,
@@ -27,7 +26,6 @@ import {
 
 const AnaliseLista = () => {
   const [analise, setAnalise] = useState([]);
-  const [drawerOpen, setDrawerOpen] = useState(false);
   const [selectedAnalise, setSelectedAnalise] = useState(null);
   const [openDeleteOverlay, setOpenDeleteOverlay] = useState(false);
   const [open, setOpen] = useState(false);
@@ -35,10 +33,8 @@ const AnaliseLista = () => {
   const [analiseToEdit, setAnaliseToEdit] = useState(null);
 
   const navigate = useNavigate();
-  const toggleDrawer = () => setDrawerOpen((prev) => !prev);
 
-  // Recupera o papel (role) do usuário logado
-  const role = localStorage.getItem("role");
+  const { role } = useAuth();
 
   const fetchAnalises = async () => {
     try {
@@ -64,13 +60,8 @@ const AnaliseLista = () => {
   };
 
   const handleDeleteAnalise = async (id) => {
-    try {
-      await deleteAnalise(id);
-      console.log("Análise excluída com sucesso");
-      fetchAnalises();
-    } catch (error) {
-      console.error("Erro ao excluir a análise:", error);
-    }
+    await deleteAnalise(id);
+    fetchAnalises();
     handleCloseDeleteOverlay();
   };
 
@@ -80,7 +71,6 @@ const AnaliseLista = () => {
   };
 
   const handleSave = (updatedAnalise) => {
-    console.log("Análise salva:", updatedAnalise);
     setEditOverlayOpen(false);
     fetchAnalises();
   };
@@ -102,30 +92,7 @@ const AnaliseLista = () => {
   };
 
   return (
-    <Box sx={{ display: "flex" }}>
-      <AppBar
-        position="fixed"
-        sx={{ bgcolor: "#4CAF50", zIndex: (theme) => theme.zIndex.drawer + 1 }}
-      >
-        <Toolbar>
-          <IconButton edge="start" color="inherit" onClick={toggleDrawer}>
-            <MenuIcon />
-          </IconButton>
-          <Typography
-            variant="h6"
-            noWrap
-            sx={{ flexGrow: 1, textAlign: "left" }}
-          >
-            Lista de Análises
-          </Typography>
-        </Toolbar>
-      </AppBar>
-
-      <SideBar drawerOpen={drawerOpen} toggleDrawer={toggleDrawer} />
-
-      <Box component="main" sx={{ flexGrow: 1, p: 3, mt: 4 }}>
-        <Toolbar />
-
+    <PageLayout title="Lista de Análises">
         <Box textAlign="center" mt={2} mb={2}>
           <Typography variant="h4" fontWeight="bold">
             Lista de Análises
@@ -223,7 +190,7 @@ const AnaliseLista = () => {
                       {analise.quantidadeAmostras}
                     </TableCell>
                     <TableCell sx={tabelaEstilo.celula}>
-                      {new Date(analise.prazoFinalizacao).toLocaleDateString()}
+                      {formatarData(analise.prazoFinalizacao)}
                     </TableCell>
                     <TableCell>
                       <Box
@@ -299,8 +266,7 @@ const AnaliseLista = () => {
             analise={selectedAnalise}
           />
         )}
-      </Box>
-    </Box>
+    </PageLayout>
   );
 };
 

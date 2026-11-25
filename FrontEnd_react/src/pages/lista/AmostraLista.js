@@ -1,9 +1,8 @@
 import { FaEye, FaEdit, FaTrashAlt, FaCheckCircle } from "react-icons/fa";
-import React, { useEffect, useState, toast } from "react";
-import MenuIcon from "@mui/icons-material/Menu";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Checkbox from "@mui/material/Checkbox";
-import SideBar from "../components/SideBar";
+import PageLayout from "../components/PageLayout";
 import AmostraDetailOverlay from "../components/amostraListaIcons/AmostraDetailOverlay";
 import AmostraEditOverlay from "../components/amostraListaIcons/AmostraEditOverlay";
 import AmostraExcluirOverlay from "../components/amostraListaIcons/AmostraExcluirOverlay";
@@ -16,6 +15,7 @@ import {
 import EncerrarAmostraModal from "../components/EncerrarAmostraModal";
 import { getAnalises } from "../../services/AnaliseService";
 import { tabelaEstilo } from "../../styles/tabelaEstilo";
+import { formatarData } from "../../utils/formatarData";
 
 import {
   Table,
@@ -26,8 +26,6 @@ import {
   TableRow,
   Button,
   Box,
-  AppBar,
-  Toolbar,
   IconButton,
   Typography,
   Paper,
@@ -45,7 +43,6 @@ const AmostraLista = () => {
   const [openDeleteOverlay, setOpenDeleteOverlay] = useState(false);
   const [selectedAmostras, setSelectedAmostras] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
-  const [drawerOpen, setDrawerOpen] = useState(false);
   const navigate = useNavigate();
   const [openConfirmEncerrar, setOpenConfirmEncerrar] = useState(false);
   const [amostraParaEncerrar, setAmostraParaEncerrar] = useState(null);
@@ -78,14 +75,12 @@ const AmostraLista = () => {
   const handleEncerrarAmostra = async (id) => {
     try {
       await encerrarAmostra(id);
-      toast.success("Amostra encerrada com sucesso!");
 
       setAmostras((prev) =>
         prev.map((a) => (a.id === id ? { ...a, status: "ENCERRADA" } : a))
       );
     } catch (error) {
       console.error("Erro ao encerrar a amostra:", error);
-      toast.error("Erro ao encerrar a amostra!");
     }
   };
   const handleSelectRow = (id) => {
@@ -107,19 +102,13 @@ const AmostraLista = () => {
   };
 
   const handleDeleteAmostra = async (id) => {
-    try {
-      await deleteAmostra(`/amostra/${id}`);
-      console.log("Amostra excluída com sucesso");
+    await deleteAmostra(id);
 
-      // Atualiza a lista local
-      setAmostras((prevAmostras) =>
-        prevAmostras.filter((amostra) => amostra.id !== id)
-      );
-    } catch (error) {
-      console.error("Erro ao excluir a amostra:", error);
-    } finally {
-      handleCloseDeleteOverlay();
-    }
+    // Atualiza a lista local
+    setAmostras((prevAmostras) =>
+      prevAmostras.filter((amostra) => amostra.id !== id)
+    );
+    handleCloseDeleteOverlay();
   };
 
   const handleOpen = () => setOpen(true);
@@ -128,10 +117,6 @@ const AmostraLista = () => {
   const handleEditClick = (amostra) => {
     setAmostraToEdit(amostra);
     setEditOverlayOpen(true);
-  };
-
-  const toggleDrawer = () => {
-    setDrawerOpen((prev) => !prev);
   };
 
   const getStatusColor = (status) => {
@@ -151,7 +136,6 @@ const AmostraLista = () => {
     const fetchData = async () => {
       try {
         const amostrasData = await getAmostrasComAnalises();
-        console.log("Amostras com análises:", amostrasData);
         setAmostras(amostrasData);
       } catch (error) {
         console.error("Erro ao buscar amostras com análises:", error);
@@ -164,31 +148,7 @@ const AmostraLista = () => {
   }, []);
 
   return (
-    <Box sx={{ display: "flex" }}>
-      <AppBar
-        position="fixed"
-        sx={{ bgcolor: "#4CAF50", zIndex: (theme) => theme.zIndex.drawer + 1 }}
-      >
-        <Toolbar>
-          <IconButton edge="start" color="inherit" onClick={toggleDrawer}>
-            <MenuIcon />
-          </IconButton>
-          <Typography
-            variant="h6"
-            noWrap
-            component="div"
-            sx={{ flexGrow: 1, textAlign: "left" }}
-          >
-            Lista de Amostras
-          </Typography>
-        </Toolbar>
-      </AppBar>
-
-      <SideBar drawerOpen={drawerOpen} toggleDrawer={toggleDrawer} />
-
-      <Box component="main" sx={{ flexGrow: 1, p: 3, mt: 4 }}>
-        <Toolbar />
-
+    <PageLayout title="Lista de Amostras">
         <Box textAlign="center" mt={2} mb={2}>
           <Typography variant="h4" component="h1" fontWeight="bold">
             Lista de Amostras
@@ -317,7 +277,7 @@ const AmostraLista = () => {
                     <TableCell
                       style={{ fontSize: "14px", textAlign: "center" }}
                     >
-                      {amostra.prazoFinalizacao}
+                      {formatarData(amostra.prazoFinalizacao)}
                     </TableCell>
                     <TableCell
                       style={{ fontSize: "14px", textAlign: "center" }}
@@ -440,8 +400,7 @@ const AmostraLista = () => {
             </Table>
           </TableContainer>
         </Box>
-      </Box>
-    </Box>
+    </PageLayout>
   );
 };
 

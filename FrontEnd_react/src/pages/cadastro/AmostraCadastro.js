@@ -7,9 +7,6 @@ import {
   List,
   ListItem,
   TextField,
-  AppBar,
-  Toolbar,
-  IconButton,
   Snackbar,
   Alert,
   DialogTitle,
@@ -17,20 +14,20 @@ import {
   Dialog,
   DialogContentText,
   DialogContent,
+  Autocomplete,
 } from "@mui/material";
-import MenuIcon from "@mui/icons-material/Menu";
 import AnalitoSelector from "../components/AnalitoSelector";
 import ProcedimentoSelector from "../components/ProcedimentoSelector";
 import EquipamentoSelector from "../components/EquipamentoSelector";
 
-import SideBar from "../components/SideBar";
+import PageLayout from "../components/PageLayout";
 import { salvarAmostra } from "../../services/amostraService.js";
 import Amostra from "../../models/AmostraModel.js";
 
 import { getAnalises } from "../../services/AnaliseService.js";
 import { getProcedimentos } from "../../services/ProcedimentoService.js";
 
-function AmostraCadastro() {
+function AmostraCadastro({ onSuccess, embedded }) {
   const [showAnalitoSelector, setShowAnalitoSelector] = useState(false);
   const [showProcedureSelector, setShowProcedureSelector] = useState(false);
   const [selectedAnalitos, setSelectedAnalitos] = useState([]);
@@ -47,13 +44,13 @@ function AmostraCadastro() {
   const [descricao, setDescricao] = useState("");
   const [enderecoColeta, setEnderecoColeta] = useState("");
   const [coordenadaColeta, setCoordenadaColeta] = useState("");
-  const [drawerOpen, setDrawerOpen] = useState(true);
   const location = useLocation();
 
   const [erroEstoque, setErroEstoque] = useState([]);
   const [openErro, setOpenErro] = useState(false);
 
-  const { selectedAnalise } = location.state || {};
+  const { selectedAnalise: analiseFromNav } = location.state || {};
+  const [selectedAnalise, setSelectedAnalise] = useState(analiseFromNav || null);
   const navigate = useNavigate();
   const [snackbar, setSnackbar] = useState({
     open: false,
@@ -132,8 +129,6 @@ function AmostraCadastro() {
   try {
     await salvarAmostra(novaAmostra);
 
-    console.log("✅ Amostra salva com sucesso!");
-    console.log("Payload enviado:", novaAmostra);
 
     // limpa formulário
     setNome("");
@@ -150,15 +145,14 @@ function AmostraCadastro() {
       message: "Amostra cadastrada com sucesso!",
     });
 
-    navigate("/");
+    if (onSuccess) onSuccess();
+    else navigate("/home");
 
   } catch (err) {
     console.error("Erro ao salvar a amostra:", err);
-    console.log("Payload enviado:", novaAmostra);
 
 
     if (err.erro === "ESTOQUE_INSUFICIENTE") {
-      console.log("Detalhes do estoque:", err.detalhes);
 
       setErroEstoque(err.detalhes || []);
       setOpenErro(true);
@@ -174,10 +168,8 @@ function AmostraCadastro() {
 };
 
 
-  const toggleDrawer = () => setDrawerOpen(!drawerOpen);
-
   return (
-    <Box sx={{ display: "flex" }}>
+    <PageLayout title="Cadastro de Amostras" embedded={embedded}>
       <Snackbar
         open={snackbar.open}
         autoHideDuration={6000}
@@ -192,24 +184,6 @@ function AmostraCadastro() {
         </Alert>
       </Snackbar>
 
-      <AppBar
-        position="fixed"
-        sx={{ bgcolor: "#4CAF50", zIndex: (theme) => theme.zIndex.drawer + 1 }}
-      >
-        <Toolbar>
-          <IconButton edge="start" color="inherit" onClick={toggleDrawer}>
-            <MenuIcon />
-          </IconButton>
-          <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
-            Cadastro de Amostras
-          </Typography>
-        </Toolbar>
-      </AppBar>
-
-      <SideBar drawerOpen={drawerOpen} toggleDrawer={toggleDrawer} />
-
-      <Box component="main" sx={{ flexGrow: 1, p: 3, mt: 4 }}>
-        <Toolbar />
         <Box
           sx={{
             backgroundColor: "white",
@@ -224,19 +198,29 @@ function AmostraCadastro() {
             Cadastrar Amostra
           </Typography>
 
-          {selectedAnalise && (
-            <Box
-              sx={{
-                mb: 2,
-                p: 2,
-                backgroundColor: "#f5f5f5",
-                borderRadius: "8px",
-              }}
-            >
+          {analiseFromNav ? (
+            <Box sx={{ mb: 2, p: 2, backgroundColor: "#f5f5f5", borderRadius: "8px" }}>
               <Typography variant="subtitle1">
-                <strong>Análise selecionada:</strong> {selectedAnalise.nome}
+                <strong>Análise selecionada:</strong> {selectedAnalise?.nome}
               </Typography>
             </Box>
+          ) : (
+            <Autocomplete
+              options={analise}
+              getOptionLabel={(option) => option.nome || ""}
+              value={selectedAnalise}
+              onChange={(_, value) => setSelectedAnalise(value)}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  label="Análise *"
+                  margin="normal"
+                  fullWidth
+                  helperText="Selecione a análise à qual esta amostra pertence"
+                />
+              )}
+              sx={{ mb: 1 }}
+            />
           )}
 
           <form onSubmit={handleSubmit}>
@@ -296,13 +280,7 @@ function AmostraCadastro() {
 
             <Box display="flex" flexDirection="column" gap={2}>
               <Button
-                onClick={() => {
-                  setShowProcedureSelector(true);
-                  console.log(
-                    "Botão Selecionar Procedimentos clicado, showProcedureSelector:",
-                    true
-                  );
-                }}
+                onClick={() => setShowProcedureSelector(true)}
                 sx={{
                   width: "350px",
                   height: "50px",
@@ -340,13 +318,7 @@ function AmostraCadastro() {
               )}
 
               <Button
-                onClick={() => {
-                  setShowAnalitoSelector(true);
-                  console.log(
-                    "Botão Selecionar Analitos clicado, showAnalitoSelector:",
-                    true
-                  );
-                }}
+                onClick={() => setShowAnalitoSelector(true)}
                 sx={{
                   width: "350px",
                   height: "50px",
@@ -499,8 +471,7 @@ function AmostraCadastro() {
             </DialogActions>
           </Dialog>
         </Box>
-      </Box>
-    </Box>
+    </PageLayout>
   );
 }
 

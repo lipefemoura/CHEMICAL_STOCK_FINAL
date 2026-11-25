@@ -1,34 +1,29 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   Box,
   Typography,
-  Paper,
-  AppBar,
-  Toolbar,
-  IconButton,
   Grid,
   Fade,
   Button,
 } from "@mui/material";
 
-import MenuIcon from "@mui/icons-material/Menu";
 import PlayCircleIcon from "@mui/icons-material/PlayCircle";
 import ScheduleIcon from "@mui/icons-material/Schedule";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-import WarningAmberIcon from "@mui/icons-material/WarningAmber";
+import HandshakeIcon from "@mui/icons-material/Handshake";
 
 import { Link } from "react-router-dom";
 import { FaPlus } from "react-icons/fa";
 
 // Componentes
-import SideBar from "../components/SideBar";
+import PageLayout from "../components/PageLayout";
 import IndicadoresEquipamentos from "./componentes/IndicadoresEquipamentos";
 import TabelaListaEquipamentos from "./TabelaListaEquipamentos";
 
 // Serviços
 import { getEquipamentos } from "../../services/EquipamentoService";
+import { getEmprestimos } from "../../services/emprestimoService";
 
-// Novos componentes (mockados)
 import DistribuicaoProcedimento from "./componentes/DistribuicaoProcedimento";
 import ContagemUsoEquipamentos from "./componentes/ContagemUsoEquipamentos";
 import Top5MaisUsados from "./componentes/Top5MaisUsados";
@@ -41,7 +36,7 @@ const EquipamentosHeader = () => (
     justifyContent="space-between"
     alignItems="center"
     mb={4}
-    sx={{ ml: "120px" }}
+    sx={{ ml: "60px" }}
   >
     <Typography variant="h4" component="h1" fontWeight="bold">
       Dashboard de Equipamentos
@@ -49,7 +44,7 @@ const EquipamentosHeader = () => (
 
     <Button
       component={Link}
-      to="/analiseCadastro"
+      to="/equipamentoCadastro"
       variant="contained"
       startIcon={<FaPlus />}
       sx={{
@@ -67,121 +62,106 @@ const EquipamentosHeader = () => (
 
 // ================== DASHBOARD PRINCIPAL ==================
 const DashboardEquipamentos = () => {
-  const [drawerOpen, setDrawerOpen] = useState(false);
   const [equipamentos, setEquipamentos] = useState([]);
+  const [emprestimos, setEmprestimos] = useState([]);
+  const [filtroStatus, setFiltroStatus] = useState("");
 
-  const toggleDrawer = () => setDrawerOpen((prev) => !prev);
+  const carregar = async () => {
+    try {
+      const [respEquip, respEmp] = await Promise.all([getEquipamentos(), getEmprestimos()]);
+      setEquipamentos(respEquip || []);
+      setEmprestimos(respEmp || []);
+    } catch (error) {
+      console.error("Erro ao buscar dados de equipamentos/empréstimos:", error);
+    }
+  };
 
-  // Carregar equipamentos
   useEffect(() => {
-    const carregarEquipamentos = async () => {
-      try {
-        const response = await getEquipamentos();
-        setEquipamentos(response);
-      } catch (error) {
-        console.error("Erro ao buscar equipamentos:", error);
-      }
-    };
-
-    carregarEquipamentos();
+    carregar();
   }, []);
 
-  // Mock para indicadores
+  // equipamentoId -> { nomeSolicitante, item } — item ativo (não devolvido,
+  // não cancelado) mais recente daquele equipamento.
+  const emprestadosPorEquipamento = useMemo(() => {
+    const mapa = {};
+    emprestimos.forEach((emprestimo) => {
+      (emprestimo.itens || []).forEach((item) => {
+        if (!item.dataDevolucaoReal && !item.cancelado) {
+          mapa[item.equipamentoId] = { nomeSolicitante: emprestimo.nomeSolicitante, item };
+        }
+      });
+    });
+    return mapa;
+  }, [emprestimos]);
+
+  const contagens = useMemo(
+    () => ({
+      total: equipamentos.length,
+      ativos: equipamentos.filter((e) => e.status === "ATIVO").length,
+      manutencao: equipamentos.filter((e) => e.status === "MANUTENCAO").length,
+      emprestados: Object.keys(emprestadosPorEquipamento).length,
+    }),
+    [equipamentos, emprestadosPorEquipamento]
+  );
+
   const indicadores = [
-    {
-      titulo: "Equipamentos Ativos",
-      valor: 25,
-      cor: "#4CAF50",
-      icon: <PlayCircleIcon sx={{ color: "#4CAF50" }} />,
-    },
-    {
-      titulo: "Em Manutenção",
-      valor: 4,
-      cor: "#FFC107",
-      icon: <ScheduleIcon sx={{ color: "#FFC107" }} />,
-    },
-    {
-      titulo: "Disponíveis",
-      valor: 18,
-      cor: "#2196F3",
-      icon: <CheckCircleIcon sx={{ color: "#2196F3" }} />,
-    },
-    {
-      titulo: "Com Defeito",
-      valor: 2,
-      cor: "#F44336",
-      icon: <WarningAmberIcon sx={{ color: "#F44336" }} />,
-    },
+    { titulo: "Total de Equipamentos", valor: contagens.total, cor: "#4CAF50", icon: <PlayCircleIcon fontSize="large" />, filtro: "" },
+    { titulo: "Ativos", valor: contagens.ativos, cor: "#2196F3", icon: <CheckCircleIcon fontSize="large" />, filtro: "ATIVO" },
+    { titulo: "Em Manutenção", valor: contagens.manutencao, cor: "#FFC107", icon: <ScheduleIcon fontSize="large" />, filtro: "MANUTENCAO" },
+    { titulo: "Emprestados agora", valor: contagens.emprestados, cor: "#F44336", icon: <HandshakeIcon fontSize="large" />, filtro: "EMPRESTADO" },
   ];
 
+  const equipamentosFiltrados = useMemo(() => {
+    if (!filtroStatus) return equipamentos;
+    if (filtroStatus === "EMPRESTADO") return equipamentos.filter((e) => emprestadosPorEquipamento[e.id]);
+    return equipamentos.filter((e) => e.status === filtroStatus);
+  }, [equipamentos, filtroStatus, emprestadosPorEquipamento]);
+
   return (
-    <>
-      {/* AppBar */}
-      <AppBar
-        position="fixed"
-        elevation={4}
-        sx={{
-          backgroundColor: "#4CAF50",
-          zIndex: (theme) => theme.zIndex.drawer + 1,
-        }}
-      >
-        <Toolbar>
-          <IconButton edge="start" color="inherit" onClick={toggleDrawer} sx={{ mr: 2 }}>
-            <MenuIcon />
-          </IconButton>
-          <Typography variant="h6" noWrap sx={{ flexGrow: 1 }}>
-            Painel de Monitoramento de Equipamentos
-          </Typography>
-        </Toolbar>
-      </AppBar>
-
-      {/* Sidebar */}
-      <SideBar drawerOpen={drawerOpen} toggleDrawer={toggleDrawer} />
-
-      {/* Conteúdo */}
+    <PageLayout title="Painel de Monitoramento de Equipamentos" contentSx={{ p: 0 }}>
       <Fade in timeout={600}>
-        <Box sx={{ bgcolor: "#f5f5f5", minWidth: "170vh", pt: 12, px: 6 }}>
+        <Box sx={{ bgcolor: "#f5f5f5", px: 6, pb: 6 }}>
           <EquipamentosHeader />
 
-          {/* Indicadores */}
-          <Box mt={2} sx={{ ml: "120px", mr: "40px" }}>
-            <IndicadoresEquipamentos indicadores={indicadores} />
+          {/* Indicadores — clicáveis, filtram a tabela abaixo */}
+          <Box mt={2} sx={{ ml: "60px", mr: "40px" }}>
+            <IndicadoresEquipamentos
+              indicadores={indicadores}
+              filtroAtivo={filtroStatus}
+              onFiltrar={setFiltroStatus}
+            />
           </Box>
 
           {/* GRID PRINCIPAL */}
           <Grid container spacing={3} sx={{ mt: 4, px: 10 }}>
-            
             {/* Tabela */}
             <Grid item xs={12} lg={8}>
               <Box
-                flex={1}
-                minWidth={300}
-                mt={6}
-                height="500px"
                 sx={{
-                  overflowY: "auto",
                   bgcolor: "#fff",
                   p: 3,
                   borderRadius: 3,
                   boxShadow: 3,
                 }}
               >
-                <TabelaListaEquipamentos equipamentos={equipamentos} />
+                <TabelaListaEquipamentos
+                  equipamentos={equipamentosFiltrados}
+                  emprestadosPorEquipamento={emprestadosPorEquipamento}
+                  onSave={carregar}
+                />
               </Box>
             </Grid>
 
             {/* Painel lateral (gráficos) */}
-            <Grid item xs={12} lg={4} sx={{ mt: 6 }}>
+            <Grid item xs={12} lg={4}>
               <DistribuicaoProcedimento />
               <ContagemUsoEquipamentos />
               <Top5MaisUsados />
             </Grid>
-
           </Grid>
-
         </Box>
       </Fade>
-    </>
+    </PageLayout>
   );
 };
 

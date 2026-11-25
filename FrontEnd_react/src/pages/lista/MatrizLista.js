@@ -1,10 +1,12 @@
 
-import { FaEye, FaEdit, FaTrashAlt } from 'react-icons/fa';
+import { FaEdit, FaTrashAlt } from 'react-icons/fa';
 import React, { useEffect, useState } from 'react';
-import MenuIcon from '@mui/icons-material/Menu';
 import FilterOverlay from '../components/FilterOverlay';
 import { useNavigate } from 'react-router-dom';
-import SideBar from '../components/SideBar'; // Importe o novo componente
+import PageLayout from '../components/PageLayout';
+import MatrizEditOverlay from '../components/matrizListaIcons/MatrizEditOverlay';
+import MatrizExcluirOverlay from '../components/matrizListaIcons/MatrizExcluirOverlay';
+import { getCadastroMatrizes, deleteMatriz } from '../../services/MatrizService';
 
 
 import {
@@ -15,13 +17,9 @@ import {
     TableHead,
     TableRow,
     Button,
-    Drawer,
     Typography,
-    Pagination,
     Paper,
     Box,
-    AppBar,
-    Toolbar,
     IconButton,
 } from '@mui/material';
 
@@ -29,63 +27,40 @@ import {
 
 
 
-const AnalysisTable = () => {
+const MatrizTable = () => {
 
     const [matrizes, setMatrizes] = useState([]);
 
-    useEffect(() => {
-        // Função para buscar as matrizes do backend
-        const fetchMatrizes = async () => {
-            try {
-                const response = await fetch('http://localhost:8080/cadastroMatrizes'); // Certifique-se de que a URL está correta
-                const data = await response.json();
-                setMatrizes(data);
-            } catch (error) {
-                console.error('Erro ao buscar matrizes:', error);
-            }
-        };
+    const fetchMatrizes = async () => {
+        try {
+            const data = await getCadastroMatrizes();
+            setMatrizes(data);
+        } catch (error) {
+            console.error('Erro ao buscar matrizes:', error);
+        }
+    };
 
+    useEffect(() => {
         fetchMatrizes();
     }, []);
 
-
-
-    const [drawerOpen, setDrawerOpen] = useState(false); // Alterado para false, para que comece fechado
     const [showFilter, setShowFilter] = useState(false);
     const navigate = useNavigate();
 
+    const [matrizToEdit, setMatrizToEdit] = useState(null);
+    const [editOverlayOpen, setEditOverlayOpen] = useState(false);
+    const [matrizToDelete, setMatrizToDelete] = useState(null);
+    const [deleteOverlayOpen, setDeleteOverlayOpen] = useState(false);
 
-    const toggleDrawer = () => {
-        setDrawerOpen((prev) => !prev); // Alterna o estado da sidebar
+    const handleDeleteMatriz = async (id) => {
+        await deleteMatriz(id);
+        setMatrizes((prev) => prev.filter((m) => m.id !== id));
     };
 
-  
-
-   
     return (
-        <Box sx={{ display: 'flex' }}>
-            <AppBar position="fixed" sx={{ bgcolor: '#4CAF50', zIndex: (theme) => theme.zIndex.drawer + 1 }}>
-                <Toolbar>
-                    <IconButton edge="start" color="inherit" onClick={toggleDrawer}>
-                        <MenuIcon />
-                    </IconButton>
-                    <Typography
-                        variant="h6"
-                        noWrap
-                        component="div"
-                        sx={{ flexGrow: 1, textAlign: 'left' }}
-                    >
-                        Lista de Matrizes
-                    </Typography>
-                </Toolbar>
-            </AppBar>
-
-            {/* Sidebar que agora usa o estado drawerOpen para controlar a visibilidade */}
-            <SideBar drawerOpen={drawerOpen} toggleDrawer={toggleDrawer} />
-
-            <Box component="main" sx={{ flexGrow: 1, p: 3, mt: 4 }}>
-                <Toolbar />
-
+        <PageLayout title="Lista de Matrizes">
+            {({ toggleDrawer }) => (
+              <>
                 {/* Título da Página */}
                 <Box textAlign="center" mt={2} mb={2}>
                     <Typography variant="h4" component="h1" fontWeight="bold">
@@ -149,13 +124,10 @@ const AnalysisTable = () => {
                                         <TableCell style={{ fontSize: '14px', textAlign: 'center' }}>{matriz.id}</TableCell>
                                         <TableCell style={{ fontSize: '14px', textAlign: 'center' }}>{matriz.nomeMatriz}</TableCell>
                                         <TableCell style={{ display: 'flex', justifyContent: 'center', gap: '10px' }}>
-                                            <IconButton>
-                                                <FaEye style={{ color: '#666', fontSize: '18px' }} />
-                                            </IconButton>
-                                            <IconButton>
+                                            <IconButton onClick={() => { setMatrizToEdit(matriz); setEditOverlayOpen(true); }}>
                                                 <FaEdit style={{ color: '#4CAF50', fontSize: '18px' }} />
                                             </IconButton>
-                                            <IconButton>
+                                            <IconButton onClick={() => { setMatrizToDelete(matriz); setDeleteOverlayOpen(true); }}>
                                                 <FaTrashAlt style={{ color: '#e74c3c', fontSize: '18px' }} />
                                             </IconButton>
                                         </TableCell>
@@ -165,9 +137,31 @@ const AnalysisTable = () => {
                         </Table>
                     </TableContainer>
                 </Box>
-            </Box>
-        </Box>
+
+                {matrizToEdit && (
+                    <MatrizEditOverlay
+                        open={editOverlayOpen}
+                        onClose={() => setEditOverlayOpen(false)}
+                        matriz={matrizToEdit}
+                        onSave={() => {
+                            setEditOverlayOpen(false);
+                            fetchMatrizes();
+                        }}
+                    />
+                )}
+
+                {matrizToDelete && (
+                    <MatrizExcluirOverlay
+                        open={deleteOverlayOpen}
+                        onClose={() => setDeleteOverlayOpen(false)}
+                        onDelete={handleDeleteMatriz}
+                        matriz={matrizToDelete}
+                    />
+                )}
+              </>
+            )}
+        </PageLayout>
     );
 };
 
-export default AnalysisTable;
+export default MatrizTable;

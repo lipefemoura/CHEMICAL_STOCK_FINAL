@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -83,6 +84,28 @@ public class ProcedimentoController {
         return ResponseEntity.ok()
                 .headers(headers)
                 .body(procedimento.getPdfData());
+    }
+
+    // ============================
+    // BUSCAR PROCEDIMENTO POR ID
+    // ============================
+    @GetMapping("/{id}")
+    public ResponseEntity<Procedimento> buscarPorId(@PathVariable Long id) {
+        Procedimento procedimento = service.buscarPorId(id);
+        if (procedimento == null) return ResponseEntity.notFound().build();
+        return ResponseEntity.ok(procedimento);
+    }
+
+    // ============================
+    // ATUALIZAR PROCEDIMENTO (PARCIAL)
+    // ============================
+    @PatchMapping("/{id}")
+    public ResponseEntity<Procedimento> atualizarParcial(
+            @PathVariable Long id, @RequestBody Procedimento dadosAtualizados) {
+
+        Procedimento atualizado = service.atualizarParcial(id, dadosAtualizados);
+        if (atualizado == null) return ResponseEntity.notFound().build();
+        return ResponseEntity.ok(atualizado);
     }
 
     // ============================

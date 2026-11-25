@@ -32,8 +32,11 @@ public interface AnalitoRepository extends JpaRepository<Analito, Long> {
     // adição)
     Analito findByClassificacao(String classificacao);
 
-    @Query("SELECT a.id FROM Analito a WHERE a.classificacao = :classificacao")
-    Long findIdByClassificacao(@Param("classificacao") String classificacao);
+    // Pode haver mais de um Analito cadastrado com a mesma classificação;
+    // retorna todos os ids em vez de assumir unicidade (evita
+    // NonUniqueResultException).
+    @Query("SELECT a.id FROM Analito a WHERE a.classificacao = :classificacao ORDER BY a.id ASC")
+    List<Long> findIdsByClassificacao(@Param("classificacao") String classificacao);
 
 
     

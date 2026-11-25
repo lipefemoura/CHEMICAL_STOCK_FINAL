@@ -11,10 +11,12 @@ import com.laboratorio.labanalise.DTO.ProcedimentoSelectDTO;
 import com.laboratorio.labanalise.DTO.projection.ProcedimentoMaisUsadoDTO;
 import com.laboratorio.labanalise.DTO.request.ReagenteQuantidadeRequest;
 import com.laboratorio.labanalise.exceptions.EstoqueInsuficienteException;
+import com.laboratorio.labanalise.exceptions.ProcedimentoVinculadoException;
 import com.laboratorio.labanalise.exceptions.QuantidadeInsuficienteException;
 import com.laboratorio.labanalise.model.Procedimento;
 import com.laboratorio.labanalise.model.Reagente;
 import com.laboratorio.labanalise.model.ReagenteUsadoProcedimento;
+import com.laboratorio.labanalise.repositories.AmostraProcedimentoRepository;
 import com.laboratorio.labanalise.repositories.ProcedimentoRepository;
 import com.laboratorio.labanalise.repositories.ReagenteRepository;
 import com.laboratorio.labanalise.repositories.ReagenteUsadoProcedimentoRepository;
@@ -29,6 +31,9 @@ public class ProcedimentoService {
 
     @Autowired
     private ReagenteUsadoProcedimentoRepository reagenteUsadoProcedimentoRepository;
+
+    @Autowired
+    private AmostraProcedimentoRepository amostraProcedimentoRepository;
 
     @Autowired
     private ReagenteService reagenteService;
@@ -97,6 +102,28 @@ public class ProcedimentoService {
     }
 
     public void remover(Long id) {
+        Procedimento procedimento = repository.findById(id).orElse(null);
+        if (procedimento == null) {
+            repository.deleteById(id);
+            return;
+        }
+
+        List<String> vinculos = new ArrayList<>();
+        long amostras = amostraProcedimentoRepository.countByProcedimentoId(id);
+        if (amostras > 0) {
+            vinculos.add(amostras + " amostra(s)");
+        }
+        long reagentesUsados = reagenteUsadoProcedimentoRepository.countByProcedimentoId(id);
+        if (reagentesUsados > 0) {
+            vinculos.add(reagentesUsados + " reagente(s) usado(s)");
+        }
+
+        if (!vinculos.isEmpty()) {
+            throw new ProcedimentoVinculadoException(
+                    "O procedimento \"" + procedimento.getNomeProcedimento() + "\" não pode ser excluído porque está vinculado a "
+                            + String.join(" e ", vinculos) + ".");
+        }
+
         repository.deleteById(id);
     }
 
@@ -110,6 +137,24 @@ public class ProcedimentoService {
 
     public List<Procedimento> buscarTodos() {
         return repository.findAll();
+    }
+
+    public Procedimento buscarPorId(Long id) {
+        return repository.findById(id).orElse(null);
+    }
+
+    public Procedimento atualizarParcial(Long id, Procedimento dadosAtualizados) {
+        Procedimento existente = buscarPorId(id);
+        if (existente == null) return null;
+
+        if (dadosAtualizados.getNomeProcedimento() != null) {
+            existente.setNomeProcedimento(dadosAtualizados.getNomeProcedimento());
+        }
+        if (dadosAtualizados.getDescricaoProcedimento() != null) {
+            existente.setDescricaoProcedimento(dadosAtualizados.getDescricaoProcedimento());
+        }
+
+        return repository.save(existente);
     }
 
     // Estatísticas

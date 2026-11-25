@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 import com.laboratorio.labanalise.DTO.AnaliseDTO;
 import com.laboratorio.labanalise.DTO.projection.AnaliseProjection;
+import com.laboratorio.labanalise.exceptions.AnaliseVinculadaException;
 import com.laboratorio.labanalise.model.Amostra;
 import com.laboratorio.labanalise.model.Analise;
 import com.laboratorio.labanalise.repositories.AmostraRepository;
@@ -28,6 +29,19 @@ public class AnaliseService {
     }
 
     public void remover(Long id) {
+        Analise analise = repository.findById(id).orElse(null);
+        if (analise == null) {
+            repository.deleteById(id);
+            return;
+        }
+
+        long amostras = amostraRepository.countByAnaliseId(id);
+        if (amostras > 0) {
+            throw new AnaliseVinculadaException(
+                    "A análise \"" + analise.getNome() + "\" não pode ser excluída porque está vinculada a "
+                            + amostras + " amostra(s).");
+        }
+
         repository.deleteById(id);
     }
 
@@ -73,6 +87,11 @@ public class AnaliseService {
     }).collect(Collectors.toList());
 }
 
-
+public List<AnaliseDTO> buscarPorNome(String nome) {
+    return buscarTodos().stream()
+            .filter(dto -> dto.getNome() != null
+                    && dto.getNome().toLowerCase().contains(nome.toLowerCase()))
+            .collect(Collectors.toList());
+}
 
 }

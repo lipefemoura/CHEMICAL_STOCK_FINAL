@@ -32,40 +32,40 @@ export default function CadastroUsuario({ onCadastroSucesso }) {
   };
 
   return (
-    <form className="form cadastro-form" onSubmit={handleCadastro}>
+    <form className="login-form login-cadastro-form" onSubmit={handleCadastro}>
 
-      <div className="form-row">
-        <label className="label-input">
-          <i className="far fa-user icon-modify"></i>
+      <div className="login-form-row">
+        <label className="login-label-input">
+          <i className="far fa-user login-icon-modify"></i>
           <input type="text" placeholder="Nome" value={nome} onChange={(e) => setNome(e.target.value)} required />
         </label>
 
-        <label className="label-input">
-          <i className="fas fa-id-card icon-modify"></i>
+        <label className="login-label-input">
+          <i className="fas fa-id-card login-icon-modify"></i>
           <input type="text" placeholder="CPF" value={cpf} onChange={(e) => setCpf(e.target.value)} required />
         </label>
       </div>
 
-      <div className="form-row">
-        <label className="label-input">
-          <i className="far fa-envelope icon-modify"></i>
+      <div className="login-form-row">
+        <label className="login-label-input">
+          <i className="far fa-envelope login-icon-modify"></i>
           <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </label>
 
-        <label className="label-input">
-          <i className="fas fa-certificate icon-modify"></i>
+        <label className="login-label-input">
+          <i className="fas fa-certificate login-icon-modify"></i>
           <input type="text" placeholder="CRQ" value={crq} onChange={(e) => setCrq(e.target.value)} />
         </label>
       </div>
 
-      <div className="form-row">
-        <label className="label-input">
-          <i className="fas fa-calendar icon-modify"></i>
+      <div className="login-form-row">
+        <label className="login-label-input">
+          <i className="fas fa-calendar login-icon-modify"></i>
           <input type="date" value={dataAdmissao} onChange={(e) => setDataAdmissao(e.target.value)} required />
         </label>
 
-        <label className="label-input">
-          <i className="fas fa-briefcase icon-modify"></i>
+        <label className="login-label-input">
+          <i className="fas fa-briefcase login-icon-modify"></i>
           <select value={cargo} onChange={(e) => setCargo(e.target.value)} required>
             <option value="PESQUISADOR">PESQUISADOR</option>
             <option value="TECNICO">TECNICO</option>
@@ -74,14 +74,14 @@ export default function CadastroUsuario({ onCadastroSucesso }) {
         </label>
       </div>
 
-      <label className="label-input">
-        <i className="fas fa-lock icon-modify"></i>
+      <label className="login-label-input">
+        <i className="fas fa-lock login-icon-modify"></i>
         <input type="password" placeholder="Senha" value={senha} onChange={(e) => setSenha(e.target.value)} required />
       </label>
 
       {error && <p className="text-red-500 text-sm">{error}</p>}
 
-      <button className="btn btn-second" type="submit" disabled={loading}>
+      <button className="login-btn login-btn-second" type="submit" disabled={loading}>
         {loading ? "Cadastrando..." : "Cadastrar"}
       </button>
     </form>

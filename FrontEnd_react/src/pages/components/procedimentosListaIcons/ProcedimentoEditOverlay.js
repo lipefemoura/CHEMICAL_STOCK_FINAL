@@ -1,51 +1,29 @@
 import React, { useState, useEffect } from 'react';
 import {
-    Box, Modal, Typography, Autocomplete, IconButton,
+    Box, Modal, Typography, IconButton,
     TextField, Button
 } from '@mui/material';
 import { FaTimes } from 'react-icons/fa';
+import { atualizarProcedimentoParcial } from '../../../services/ProcedimentoService';
 
 const ProcedimentoEditOverlay = ({ open, onClose, procedimento, onSave }) => {
-    const [selectedMatriz, setSelectedMatriz] = useState(procedimento ? procedimento.matriz : null);
-    const [matrizes, setMatrizes] = useState([]);
-
     // Estado para armazenar os dados do procedimento a ser editado
     const [editProcedimento, setEditProcedimento] = useState({
-        nome: procedimento?.nome || '',
-        dataCadastro: procedimento?.dataCadastro || '',
+        nomeProcedimento: procedimento?.nomeProcedimento || '',
+        descricaoProcedimento: procedimento?.descricaoProcedimento || '',
         id: procedimento?.id || null,
     });
 
     const [message, setMessage] = useState('');
 
-    // Função para buscar as matrizes
-    const fetchMatrizes = async () => {
-        try {
-            const response = await fetch('http://localhost:8080/matriz');
-            if (response.ok) {
-                const data = await response.json();
-                setMatrizes(data);
-            } else {
-                console.error('Erro ao buscar matrizes:', response.statusText);
-            }
-        } catch (error) {
-            console.error('Erro ao conectar ao backend:', error);
-        }
-    };
-
-    useEffect(() => {
-        fetchMatrizes();
-    }, []);
-
     // Atualiza o estado quando o componente recebe um novo procedimento como prop
     useEffect(() => {
         if (procedimento) {
             setEditProcedimento({
-                nome: procedimento.nome || '',
-                dataCadastro: procedimento.dataCadastro || '',
+                nomeProcedimento: procedimento.nomeProcedimento || '',
+                descricaoProcedimento: procedimento.descricaoProcedimento || '',
                 id: procedimento.id,
             });
-            setSelectedMatriz(procedimento.matriz || null);
         }
     }, [procedimento]);
 
@@ -66,44 +44,24 @@ const ProcedimentoEditOverlay = ({ open, onClose, procedimento, onSave }) => {
             }
 
             const updatedData = {
-                nome: editProcedimento.nome,
-                dataCadastro: editProcedimento.dataCadastro,
+                nomeProcedimento: editProcedimento.nomeProcedimento,
+                descricaoProcedimento: editProcedimento.descricaoProcedimento,
             };
 
-            // Inclua a matriz se ela foi selecionada
-            if (selectedMatriz && selectedMatriz.id) {
-                updatedData.matriz = { id: selectedMatriz.id };
-            }
+            const updatedProcedimento = await atualizarProcedimentoParcial(editProcedimento.id, updatedData);
 
-            console.log("Dados que serão enviados:", updatedData);
-
-            const response = await fetch(`http://localhost:8080/procedimento/${editProcedimento.id}`, {
-                method: 'PATCH',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(updatedData),
-            });
-
-            if (response.ok) {
-                const updatedProcedimento = await response.json();
-                if (typeof onSave === 'function') {
-                    onSave(updatedProcedimento);
-                } else {
-                    console.warn("Função onSave não foi passada para o componente ProcedimentoEditOverlay");
-                }
-
-                setMessage('Procedimento atualizado com sucesso!');
-                setTimeout(() => setMessage(''), 3000);
-                onClose();
+            if (typeof onSave === 'function') {
+                onSave(updatedProcedimento);
             } else {
-                const errorText = await response.text();
-                console.error('Erro ao atualizar procedimento:', errorText);
-                setMessage('Erro ao atualizar procedimento: ' + errorText);
+                console.warn("Função onSave não foi passada para o componente ProcedimentoEditOverlay");
             }
+
+            setMessage('Procedimento atualizado com sucesso!');
+            setTimeout(() => setMessage(''), 3000);
+            onClose();
         } catch (error) {
-            console.error('Erro ao fazer requisição:', error);
-            setMessage('Erro ao fazer requisição: ' + error.message);
+            console.error('Erro ao atualizar procedimento:', error);
+            setMessage('Erro ao atualizar procedimento: ' + (error?.mensagem || error?.message || ''));
         }
     };
 
@@ -135,45 +93,22 @@ const ProcedimentoEditOverlay = ({ open, onClose, procedimento, onSave }) => {
 
                 <TextField
                     label="Nome do Procedimento"
-                    name="nome"
-                    value={editProcedimento.nome}
+                    name="nomeProcedimento"
+                    value={editProcedimento.nomeProcedimento}
                     onChange={handleChange}
                     fullWidth
                     margin="normal"
                 />
                 <TextField
-                    label="Data de Cadastro"
-                    name="dataCadastro"
-                    value={editProcedimento.dataCadastro}
+                    label="Descrição Geral"
+                    name="descricaoProcedimento"
+                    value={editProcedimento.descricaoProcedimento}
                     onChange={handleChange}
                     fullWidth
+                    multiline
+                    rows={4}
                     margin="normal"
-                    type="date" // Definindo tipo como data
-                    InputLabelProps={{
-                        shrink: true,
-                    }}
                 />
-
-                <Autocomplete
-                    options={matrizes}
-                    getOptionLabel={(option) => option.nomeMatriz || ''}
-                    onChange={(event, value) => setSelectedMatriz(value)}
-                    renderInput={(params) => (
-                        <TextField
-                            {...params}
-                            label="Matriz"
-                            required
-                            margin="normal"
-                            style={{ width: '350px' }}
-                        />
-                    )}
-                />
-                {selectedMatriz && (
-                    <div>
-                        <h4>Matriz Selecionada:</h4>
-                        <p>{selectedMatriz.nomeMatriz}</p>
-                    </div>
-                )}
 
                 {message && (
                     <Typography variant="body2" color="error" mt={2}>
