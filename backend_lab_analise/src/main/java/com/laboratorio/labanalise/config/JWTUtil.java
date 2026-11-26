@@ -7,6 +7,9 @@ import java.util.Map;
 
 import javax.crypto.SecretKey;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.laboratorio.labanalise.model.Usuario;
 
 import io.jsonwebtoken.Jwts;
@@ -15,22 +18,24 @@ import io.jsonwebtoken.security.Keys;
 
 public class JWTUtil {
 
-    // Chave fixa usada apenas quando a variável de ambiente JWT_SECRET não
-    // está definida (ex.: desenvolvimento local). Precisa ter pelo menos 32
-    // bytes para o HS256. Em produção, defina JWT_SECRET para que a chave
-    // não dependa deste valor.
-    private static final String DEV_FALLBACK_SECRET =
-            "lab-analise-dev-fallback-secret-key-nao-usar-em-producao-2026";
+    private static final Logger logger = LoggerFactory.getLogger(JWTUtil.class);
 
     private static final SecretKey SECRET_KEY = resolveSecretKey();
     private static final long EXPIRATION_TIME = 2_400_000; // 40 minutos
 
+    // A chave vem da variável de ambiente JWT_SECRET (mínimo de 32
+    // caracteres para o HS256). Sem ela, gera uma chave aleatória a cada
+    // inicialização: serve para desenvolvimento, mas os tokens deixam de
+    // valer quando o backend reinicia. Não existe chave fixa no código
+    // porque o repositório é público e qualquer pessoa poderia assinar um
+    // token de administrador com ela.
     private static SecretKey resolveSecretKey() {
         String configured = System.getenv("JWT_SECRET");
-        String secret = (configured != null && !configured.isBlank())
-                ? configured
-                : DEV_FALLBACK_SECRET;
-        return Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+        if (configured == null || configured.isBlank()) {
+            logger.warn("JWT_SECRET não definida: usando chave aleatória; os logins expiram quando o backend reinicia.");
+            return Keys.secretKeyFor(SignatureAlgorithm.HS256);
+        }
+        return Keys.hmacShaKeyFor(configured.getBytes(StandardCharsets.UTF_8));
     }
 
     public static TokenInfo gerarToken(Usuario user) {

@@ -3,7 +3,6 @@ package com.laboratorio.labanalise.controller;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -19,7 +18,6 @@ import com.laboratorio.labanalise.services.ResiduoService;
 
 @RestController
 @RequestMapping("/residuos")
-@CrossOrigin(origins = "*")
 public class ResiduoController {
 
     private final ResiduoService residuoService;

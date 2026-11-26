@@ -1,0 +1,34 @@
+# Copie este arquivo para application.properties (que não vai para o git)
+# e preencha os valores. Nunca versione senhas.
+
+# Banco de dados (MySQL/MariaDB, ex.: XAMPP)
+spring.datasource.url=jdbc:mysql://localhost:3306/lab_chemical?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+spring.datasource.username=root
+spring.datasource.password=
+spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=false
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MySQLDialect
+
+# E-mail (SMTP do Gmail exige senha de app, não a senha da conta)
+spring.mail.host=smtp.gmail.com
+spring.mail.port=587
+spring.mail.username=seu-email@gmail.com
+spring.mail.password=senha-de-app-do-gmail
+spring.mail.properties.mail.smtp.auth=true
+spring.mail.properties.mail.smtp.starttls.enable=true
+
+# Quem recebe os avisos de novo cadastro e de nova reserva
+app.email.admin=email-do-administrador@exemplo.com
+
+# Endereço do frontend: usado no CORS e nos links enviados por e-mail
+app.frontend.url=http://localhost:3000
+
+# Senha do administrador inicial (admin@lab.com), usada só quando o banco
+# ainda não tem esse usuário. Se ficar vazia, uma senha aleatória é gerada
+# e mostrada uma única vez no log.
+app.admin.senha-inicial=
+
+# A chave de assinatura do JWT NÃO fica aqui: defina a variável de ambiente
+# JWT_SECRET com pelo menos 32 caracteres. Sem ela, o backend gera uma chave
+# aleatória a cada inicialização.

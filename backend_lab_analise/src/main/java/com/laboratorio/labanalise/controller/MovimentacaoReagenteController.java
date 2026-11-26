@@ -3,7 +3,6 @@ package com.laboratorio.labanalise.controller;
 import java.util.List;
 
 import com.laboratorio.labanalise.DTO.MovimentacaoReagenteResponseDTO;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -14,7 +13,6 @@ import com.laboratorio.labanalise.services.MovimentacaoReagenteService;
 
 @RestController
 @RequestMapping("/movimentacoes")
-@CrossOrigin(origins = "*")
 public class MovimentacaoReagenteController {
 
     private final MovimentacaoReagenteService service;

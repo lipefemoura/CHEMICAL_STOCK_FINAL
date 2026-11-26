@@ -9,7 +9,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/reagente-usado-reserva")
-@CrossOrigin(origins = "http://localhost:3000")
 public class ReagenteUsadoReservaController {
 
     @Autowired

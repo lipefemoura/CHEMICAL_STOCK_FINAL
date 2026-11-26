@@ -6,6 +6,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.Base64;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -22,12 +23,14 @@ public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
+    private final String emailAdmin;
 
     public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder,
-            EmailService emailService) {
+            EmailService emailService, @Value("${app.email.admin}") String emailAdmin) {
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
         this.emailService = emailService;
+        this.emailAdmin = emailAdmin;
     }
 
     // LISTAR TODOS
@@ -62,11 +65,8 @@ public class UsuarioService {
 
         Usuario usuarioSalvo = usuarioRepository.save(usuario);
 
-        // gerando link de aprovação
-        String linkAprovacao = "http://localhost:8080/usuarios/aprovar/" + usuarioSalvo.getId();
-
-        // envio de email pra adm
-        emailService.enviarEmailAprovacao("katerinybispo06@gmail.com", usuarioSalvo);
+        // avisa o administrador (app.email.admin) com o link de aprovação
+        emailService.enviarEmailAprovacao(emailAdmin, usuarioSalvo);
 
         return toDTO(usuarioSalvo);
     }

@@ -1,5 +1,6 @@
 package com.laboratorio.labanalise.services;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
@@ -11,9 +12,12 @@ import com.laboratorio.labanalise.model.Usuario;
 public class EmailService {
 
     private final JavaMailSender mailSender;
+    private final String frontendUrl;
 
-    public EmailService(JavaMailSender mailSender) {
+    public EmailService(JavaMailSender mailSender,
+                        @Value("${app.frontend.url:http://localhost:3000}") String frontendUrl) {
         this.mailSender = mailSender;
+        this.frontendUrl = frontendUrl;
     }
 
     public void enviarEmailAprovacao(String emailAdmin, Usuario usuario) {
@@ -25,7 +29,7 @@ public class EmailService {
             + "Nome: " + usuario.getNome() + "\n"
             + "Email: " + usuario.getEmail() + "\n\n"
             + "Para aprovar ou negar, acesse: "
-            + "http://localhost:3000/aprovar-usuario/" + usuario.getId()
+            + frontendUrl + "/aprovar-usuario/" + usuario.getId()
         );
 
         mailSender.send(message);
@@ -48,7 +52,7 @@ public class EmailService {
             "Analise: " + reserva.getAnalise() + "\n" +
             "Amostra: " + reserva.getAmostra() + "\n" +
             "Telefone de contato: " + reserva.getTelefoneContato() + "\n\n" +
-            "Para aprovar ou negar, acesse: http://localhost:3000/reserva-laboratorio/" + reserva.getId()
+            "Para aprovar ou negar, acesse: " + frontendUrl + "/reserva-laboratorio/" + reserva.getId()
         );
 
         mailSender.send(message);

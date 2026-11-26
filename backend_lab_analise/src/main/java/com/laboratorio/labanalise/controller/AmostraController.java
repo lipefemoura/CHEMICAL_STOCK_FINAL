@@ -7,7 +7,6 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -33,7 +32,6 @@ import com.laboratorio.labanalise.services.AnaliseService;
 import com.laboratorio.labanalise.services.AnalitoService;
 import com.laboratorio.labanalise.services.ProcedimentoService;
 
-@CrossOrigin(origins = "http://localhost:3000") // Altere para o seu frontend
 @RestController
 @RequestMapping(path = "/amostra")
 public class AmostraController {

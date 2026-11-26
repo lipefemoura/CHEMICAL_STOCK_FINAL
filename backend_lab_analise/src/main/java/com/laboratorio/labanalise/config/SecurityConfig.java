@@ -1,5 +1,6 @@
 package com.laboratorio.labanalise.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -55,12 +56,14 @@ public class SecurityConfig {
         return http.build();
     }
 
+    // Única configuração de CORS do backend: vale para todas as rotas. O
+    // endereço do frontend vem de app.frontend.url.
     @Bean
-    public CorsFilter corsFilter() {
+    public CorsFilter corsFilter(@Value("${app.frontend.url:http://localhost:3000}") String frontendUrl) {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowCredentials(true);
-        config.setAllowedOrigins(List.of("http://localhost:3000")); // frontend
+        config.setAllowedOrigins(List.of(frontendUrl));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
         source.registerCorsConfiguration("/**", config);
