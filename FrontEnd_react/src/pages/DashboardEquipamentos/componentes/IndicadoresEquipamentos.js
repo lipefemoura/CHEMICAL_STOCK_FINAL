@@ -10,7 +10,7 @@ const IndicadoresEquipamentos = ({ indicadores, filtroAtivo, onFiltrar }) => {
       {indicadores.map((card, index) => {
         const ativo = filtroAtivo === card.filtro;
         return (
-          <Grid item xs={12} sm={6} md={3} key={index}>
+          <Grid item xs={12} sm={6} md={12 / indicadores.length} key={index}>
             <Paper
               elevation={ativo ? 6 : 2}
               onClick={() => onFiltrar(ativo ? "" : card.filtro)}

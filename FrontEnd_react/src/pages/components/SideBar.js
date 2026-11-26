@@ -55,7 +55,8 @@ const SideBar = ({ drawerOpen, toggleDrawer }) => {
   const [selectedItem, setSelectedItem] = useState("/");
   const [usuario, setUsuario] = useState(null);
   const navigate = useNavigate();
-  const { logout } = useAuth();
+  const { logout, role } = useAuth();
+  const isAdmin = role === "ADMIN";
 
   useEffect(() => {
     async function carregarUsuario() {
@@ -180,19 +181,21 @@ const SideBar = ({ drawerOpen, toggleDrawer }) => {
             <ListItemText primary="Inventário" />
           </ListItem>
 
-          {/* EMPRÉSTIMOS */}
-          <ListItem
-            button
-            component={Link}
-            to="/emprestimos"
-            onClick={() => setSelectedItem("/emprestimos")}
-            sx={itemSx("/emprestimos")}
-          >
-            <ListItemIcon>
-              <AssignmentReturnIcon sx={iconSx} />
-            </ListItemIcon>
-            <ListItemText primary="Empréstimos" />
-          </ListItem>
+          {/* EMPRÉSTIMOS (só administrador) */}
+          {isAdmin && (
+            <ListItem
+              button
+              component={Link}
+              to="/emprestimos"
+              onClick={() => setSelectedItem("/emprestimos")}
+              sx={itemSx("/emprestimos")}
+            >
+              <ListItemIcon>
+                <AssignmentReturnIcon sx={iconSx} />
+              </ListItemIcon>
+              <ListItemText primary="Empréstimos" />
+            </ListItem>
+          )}
 
           {/* ORDEM DE SERVIÇO */}
           <ListItem
@@ -533,11 +536,13 @@ const SideBar = ({ drawerOpen, toggleDrawer }) => {
               <InventoryIcon />
             </IconButton>
           </Tooltip>
-          <Tooltip title="Empréstimos" placement="right">
-            <IconButton sx={iconSx} onClick={() => navigate("/emprestimos")}>
-              <AssignmentReturnIcon />
-            </IconButton>
-          </Tooltip>
+          {isAdmin && (
+            <Tooltip title="Empréstimos" placement="right">
+              <IconButton sx={iconSx} onClick={() => navigate("/emprestimos")}>
+                <AssignmentReturnIcon />
+              </IconButton>
+            </Tooltip>
+          )}
           <Tooltip title="Ordem de Serviço" placement="right">
             <IconButton sx={iconSx} onClick={() => navigate("/contratoLista")}>
               <FolderCopyIcon />

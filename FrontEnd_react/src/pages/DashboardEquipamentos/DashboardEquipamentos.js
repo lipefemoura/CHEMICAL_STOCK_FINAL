@@ -23,6 +23,7 @@ import TabelaListaEquipamentos from "./TabelaListaEquipamentos";
 // Serviços
 import { getEquipamentos } from "../../services/EquipamentoService";
 import { getEmprestimos } from "../../services/emprestimoService";
+import { useAuth } from "../../context/AuthContext";
 
 import DistribuicaoProcedimento from "./componentes/DistribuicaoProcedimento";
 import ContagemUsoEquipamentos from "./componentes/ContagemUsoEquipamentos";
@@ -65,10 +66,18 @@ const DashboardEquipamentos = () => {
   const [equipamentos, setEquipamentos] = useState([]);
   const [emprestimos, setEmprestimos] = useState([]);
   const [filtroStatus, setFiltroStatus] = useState("");
+  const { role } = useAuth();
+  const isAdmin = role === "ADMIN";
 
+  // A lista de empréstimos tem dados pessoais dos alunos e só o
+  // administrador pode consultá-la; para os demais usuários o painel
+  // mostra apenas os equipamentos.
   const carregar = async () => {
     try {
-      const [respEquip, respEmp] = await Promise.all([getEquipamentos(), getEmprestimos()]);
+      const [respEquip, respEmp] = await Promise.all([
+        getEquipamentos(),
+        isAdmin ? getEmprestimos() : Promise.resolve([]),
+      ]);
       setEquipamentos(respEquip || []);
       setEmprestimos(respEmp || []);
     } catch (error) {
@@ -108,7 +117,9 @@ const DashboardEquipamentos = () => {
     { titulo: "Total de Equipamentos", valor: contagens.total, cor: "#4CAF50", icon: <PlayCircleIcon fontSize="large" />, filtro: "" },
     { titulo: "Ativos", valor: contagens.ativos, cor: "#2196F3", icon: <CheckCircleIcon fontSize="large" />, filtro: "ATIVO" },
     { titulo: "Em Manutenção", valor: contagens.manutencao, cor: "#FFC107", icon: <ScheduleIcon fontSize="large" />, filtro: "MANUTENCAO" },
-    { titulo: "Emprestados agora", valor: contagens.emprestados, cor: "#F44336", icon: <HandshakeIcon fontSize="large" />, filtro: "EMPRESTADO" },
+    ...(isAdmin
+      ? [{ titulo: "Emprestados agora", valor: contagens.emprestados, cor: "#F44336", icon: <HandshakeIcon fontSize="large" />, filtro: "EMPRESTADO" }]
+      : []),
   ];
 
   const equipamentosFiltrados = useMemo(() => {

@@ -6,6 +6,7 @@ import java.util.Map;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -100,6 +101,18 @@ public class GlobalExceptionHandler {
         body.put("erro", "QUANTIDADE_INSUFICIENTE");
         body.put("mensagem", "Quantidade insuficiente em estoque. Disponível: " + ex.getDisponivel());
         return ResponseEntity.badRequest().body(body);
+    }
+
+    // Usuário logado, mas sem permissão para a ação: 403, não 500.
+    // AccessDeniedException vem do @PreAuthorize; SecurityException vem do
+    // AccessControlAspect (deletar*/atualizar* nos services).
+    @ExceptionHandler({ AccessDeniedException.class, SecurityException.class })
+    public ResponseEntity<Map<String, Object>> handleAcessoNegado(RuntimeException ex) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("status", 403);
+        body.put("erro", "ACESSO_NEGADO");
+        body.put("mensagem", "Apenas administradores podem realizar esta ação.");
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(body);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

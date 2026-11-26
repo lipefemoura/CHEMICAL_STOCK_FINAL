@@ -50,8 +50,6 @@ public class EmprestimoEquipamentoService {
 
     @Transactional
     public EmprestimoEquipamentoDTO registrar(SolicitarEmprestimoRequestDTO dto) {
-        exigirAdmin();
-
         if (dto.getNomeSolicitante() == null || dto.getNomeSolicitante().isBlank()) {
             throw new IllegalArgumentException("Nome do aluno/solicitante é obrigatório.");
         }
@@ -122,8 +120,6 @@ public class EmprestimoEquipamentoService {
 
     @Transactional
     public ItemEmprestimoDTO devolverItem(Long itemId, DevolverItemRequestDTO dto) {
-        exigirAdmin();
-
         ItemEmprestimo item = itemRepository.findById(itemId)
                 .orElseThrow(() -> new IllegalArgumentException("Item de empréstimo não encontrado."));
 
@@ -159,8 +155,6 @@ public class EmprestimoEquipamentoService {
 
     @Transactional
     public ItemEmprestimoDTO cancelarItem(Long itemId, CancelarItemRequestDTO dto) {
-        exigirAdmin();
-
         ItemEmprestimo item = itemRepository.findById(itemId)
                 .orElseThrow(() -> new IllegalArgumentException("Item de empréstimo não encontrado."));
 
@@ -239,18 +233,6 @@ public class EmprestimoEquipamentoService {
             envio.run();
         } catch (Exception e) {
             logger.error("Falha ao enviar e-mail de {} para empréstimo de equipamento: {}", contexto, e.getMessage());
-        }
-    }
-
-    // Custódia de patrimônio é uma operação sensível — restrita a
-    // administradores, diferente do padrão "qualquer autenticado" usado em
-    // conferência/reposição de reagente.
-    private void exigirAdmin() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        boolean isAdmin = auth != null && auth.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
-        if (!isAdmin) {
-            throw new SecurityException("Apenas administradores podem registrar ou processar empréstimos de equipamento.");
         }
     }
 

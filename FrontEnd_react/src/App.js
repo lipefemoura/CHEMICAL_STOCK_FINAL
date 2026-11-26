@@ -363,7 +363,7 @@ function App() {
         <Route
           path="/emprestimos"
           element={
-            <PrivateRoute>
+            <PrivateRoute requireAdmin>
               <EmprestimosLista />
             </PrivateRoute>
           }
@@ -372,7 +372,7 @@ function App() {
         <Route
           path="/emprestimos/registrar"
           element={
-            <PrivateRoute>
+            <PrivateRoute requireAdmin>
               <RegistrarEmprestimo />
             </PrivateRoute>
           }

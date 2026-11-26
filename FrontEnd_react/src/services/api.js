@@ -78,11 +78,16 @@ export async function apiDelete(endpoint) {
   }
 }
 
-// Tratamento centralizado de erros
+// Tratamento centralizado de erros.
+// 401 = sessão inválida ou expirada: limpa a sessão e volta para o login.
+// 403 = logado, mas sem permissão: mantém a sessão e repassa a mensagem
+// para a tela mostrar.
 function handleApiError(error) {
-  if (error.response?.status === 401 || error.response?.status === 403) {
+  if (error.response?.status === 401) {
     localStorage.removeItem("token");
     localStorage.removeItem("tokenExp");
+    localStorage.removeItem("nome");
+    localStorage.removeItem("role");
     window.location.href = "/loginPage";
   }
 

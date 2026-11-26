@@ -3,6 +3,7 @@ package com.laboratorio.labanalise.controller;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -19,11 +20,12 @@ import com.laboratorio.labanalise.DTO.request.SolicitarEmprestimoRequestDTO;
 import com.laboratorio.labanalise.model.Equipamento;
 import com.laboratorio.labanalise.services.EmprestimoEquipamentoService;
 
-// Ferramenta interna de balcão — todo endpoint aqui exige um funcionário
-// logado (ver SecurityConfig: /emprestimos não está mais entre as rotas
-// públicas).
+// Ferramenta interna de balcão. Todos os endpoints são restritos a
+// administradores: empréstimo é custódia de patrimônio e a lista traz dados
+// pessoais dos alunos (matrícula, e-mail e telefone).
 @RestController
 @RequestMapping("/emprestimos")
+@PreAuthorize("hasAuthority('ROLE_ADMIN')")
 public class EmprestimoEquipamentoController {
 
     private final EmprestimoEquipamentoService service;
