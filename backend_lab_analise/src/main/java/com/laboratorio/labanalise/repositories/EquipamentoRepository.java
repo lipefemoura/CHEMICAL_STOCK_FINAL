@@ -1,10 +1,15 @@
 package com.laboratorio.labanalise.repositories;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+
+import jakarta.persistence.LockModeType;
 
 import com.laboratorio.labanalise.DTO.projection.EquipamentoEstatisticasProjection;
 import com.laboratorio.labanalise.model.Equipamento;
@@ -55,4 +60,12 @@ public interface EquipamentoRepository extends JpaRepository<Equipamento, Long> 
     // NOVO — usado pelo resumo do inventário
     // =========================
     long countByStatus(StatusEquipamento status);
+
+    // Busca o equipamento travando a linha até o fim da transação (SELECT
+    // ... FOR UPDATE). Usado no registro de empréstimo: se dois
+    // administradores emprestarem o mesmo equipamento ao mesmo tempo, o
+    // segundo espera o primeiro terminar e então vê que ele já saiu.
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT e FROM Equipamento e WHERE e.id = :id")
+    Optional<Equipamento> buscarPorIdComTrava(@Param("id") Long id);
 }
