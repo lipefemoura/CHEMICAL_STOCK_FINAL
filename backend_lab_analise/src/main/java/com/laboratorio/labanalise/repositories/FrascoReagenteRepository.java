@@ -44,6 +44,23 @@ public interface FrascoReagenteRepository extends JpaRepository<FrascoReagente, 
             @Param("emUso") StatusFrasco emUso
     );
 
+    // Frascos que podem ser usados: com conteúdo e dentro da validade (vence
+    // hoje ainda pode). Ordem FEFO: o que vence primeiro sai primeiro.
+    @Query("""
+        SELECT f FROM FrascoReagente f
+        WHERE f.reagente = :reagente
+          AND f.status IN (:cheio, :emUso)
+          AND f.quantidadeAtual > 0
+          AND f.dataValidade >= :hoje
+        ORDER BY f.dataValidade ASC, f.id ASC
+    """)
+    List<FrascoReagente> buscarFrascosUtilizaveis(
+            @Param("reagente") Reagente reagente,
+            @Param("cheio") StatusFrasco cheio,
+            @Param("emUso") StatusFrasco emUso,
+            @Param("hoje") LocalDate hoje
+    );
+
     @Query("""
         SELECT COALESCE(SUM(f.quantidadeAtual), 0)
         FROM FrascoReagente f

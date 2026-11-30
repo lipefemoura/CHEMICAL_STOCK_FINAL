@@ -150,9 +150,11 @@ public class InventarioService {
     private long contarReagentesEstoqueBaixo() {
         return reagenteRepository.findAll().stream()
                 .filter(r -> r.getQuantidadeMinima() != null)
-                .filter(r -> isEstoqueBaixo(r,
-                        frascoReagenteService.listarDisponiveisPorReagente(r).size(),
-                        frascoReagenteService.somarQuantidadeAtualPorReagente(r)))
+                .filter(r -> {
+                    List<FrascoReagente> utilizaveis = frascoReagenteService.listarUtilizaveisPorReagente(r);
+                    double quantidade = utilizaveis.stream().mapToDouble(FrascoReagente::getQuantidadeAtual).sum();
+                    return isEstoqueBaixo(r, utilizaveis.size(), quantidade);
+                })
                 .count();
     }
 
@@ -171,24 +173,31 @@ public class InventarioService {
     }
 
     private InventarioItemDTO reagenteToDTO(Reagente r) {
-        // Frascos com conteúdo, já ordenados por validade (FEFO) — usados
-        // tanto pra somar o estoque real quanto pra achar a validade que
-        // importa de verdade. O campo Reagente.dataValidade não serve mais
-        // pra isso: uma reposição com lote novo o sobrescreve e esconde
-        // frascos antigos ainda vencidos na prateleira.
-        List<FrascoReagente> disponiveis = frascoReagenteService.listarDisponiveisPorReagente(r);
-        double quantidadeEmEstoque = disponiveis.stream().mapToDouble(FrascoReagente::getQuantidadeAtual).sum();
-        LocalDate validadeMaisProxima = disponiveis.isEmpty() ? r.getDataValidade() : disponiveis.get(0).getDataValidade();
+        // Frascos com conteúdo, já ordenados por validade (FEFO). A validade
+        // exibida é a do primeiro frasco da prateleira, mesmo vencido, para
+        // o alerta aparecer. O campo Reagente.dataValidade não serve para
+        // isso: uma reposição com lote novo o sobrescreve e esconde frascos
+        // antigos ainda vencidos na prateleira.
+        List<FrascoReagente> comConteudo = frascoReagenteService.listarComConteudoPorReagente(r);
+        LocalDate validadeMaisProxima = comConteudo.isEmpty() ? r.getDataValidade() : comConteudo.get(0).getDataValidade();
+
+        // Estoque e estoque mínimo consideram só os frascos dentro da validade.
+        List<FrascoReagente> utilizaveis = frascoReagenteService.listarUtilizaveisPorReagente(r);
+        double quantidadeEmEstoque = utilizaveis.stream().mapToDouble(FrascoReagente::getQuantidadeAtual).sum();
+        int frascosVencidos = comConteudo.size() - utilizaveis.size();
+
+        String informacaoValidade = "Validade: " + validadeMaisProxima.format(FORMATO_DATA)
+                + (frascosVencidos > 0 ? " (" + frascosVencidos + " frasco(s) vencido(s) fora do estoque)" : "");
 
         InventarioItemDTO dto = new InventarioItemDTO(
                 r.getId(), r.getNome(), "REAGENTE",
                 r.getMarca() + " — Lote: " + r.getLote(),
                 quantidadeEmEstoque, r.getUnidadeReagente().name(),
-                r.getTipo().name(), "Validade: " + validadeMaisProxima.format(FORMATO_DATA));
-        dto.setQuantidadeFrascos(disponiveis.size());
+                r.getTipo().name(), informacaoValidade);
+        dto.setQuantidadeFrascos(utilizaveis.size());
         dto.setQuantidadeMinima(r.getQuantidadeMinima());
         dto.setUnidadeQuantidadeMinima(r.getUnidadeQuantidadeMinima() != null ? r.getUnidadeQuantidadeMinima().name() : null);
-        dto.setEstoqueBaixo(isEstoqueBaixo(r, disponiveis.size(), quantidadeEmEstoque));
+        dto.setEstoqueBaixo(isEstoqueBaixo(r, utilizaveis.size(), quantidadeEmEstoque));
         return dto;
     }
 

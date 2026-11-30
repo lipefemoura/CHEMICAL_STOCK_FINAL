@@ -28,7 +28,10 @@ public class FrascoReagenteService {
         return repository.save(frasco);
     }
 
-    public List<FrascoReagente> listarDisponiveisPorReagente(Reagente reagente) {
+    // Todos os frascos com conteúdo na prateleira, inclusive vencidos. Usado
+    // na conferência física, porque o frasco vencido continua lá até ser
+    // descartado.
+    public List<FrascoReagente> listarComConteudoPorReagente(Reagente reagente) {
         return repository.buscarFrascosDisponiveisOrdenadoPorValidade(
                 reagente,
                 StatusFrasco.CHEIO,
@@ -36,13 +39,48 @@ public class FrascoReagenteService {
         );
     }
 
+    // Regra de negócio: frasco vencido não conta como estoque e não é
+    // consumido em saídas nem em procedimentos.
+    public List<FrascoReagente> listarUtilizaveisPorReagente(Reagente reagente) {
+        return repository.buscarFrascosUtilizaveis(
+                reagente,
+                StatusFrasco.CHEIO,
+                StatusFrasco.EM_USO,
+                LocalDate.now()
+        );
+    }
+
+    public double somarQuantidadeUtilizavel(Reagente reagente) {
+        return listarUtilizaveisPorReagente(reagente).stream()
+                .mapToDouble(FrascoReagente::getQuantidadeAtual)
+                .sum();
+    }
+
     @Transactional
     public List<FrascoReagente> descontarQuantidade(Reagente reagente, Double quantidade, Procedimento procedimento) {
+        return descontarDosFrascos(listarUtilizaveisPorReagente(reagente), quantidade);
+    }
+
+    // Usado só na falta apontada pela conferência física: o que sumiu da
+    // prateleira pode ter sido um frasco vencido, então ele também entra.
+    @Transactional
+    public List<FrascoReagente> descontarQuantidadeIncluindoVencidos(Reagente reagente, Double quantidade) {
+        return descontarDosFrascos(listarComConteudoPorReagente(reagente), quantidade);
+    }
+
+    private List<FrascoReagente> descontarDosFrascos(List<FrascoReagente> frascos, Double quantidade) {
+
+        // Confere antes de mexer nos frascos: assim a mensagem informa o
+        // disponível real (depois do laço os frascos já estariam zerados).
+        double totalDisponivel = frascos.stream()
+                .mapToDouble(FrascoReagente::getQuantidadeAtual)
+                .sum();
+        if (totalDisponivel < quantidade) {
+            throw new QuantidadeInsuficienteException(totalDisponivel);
+        }
 
         double restante = quantidade;
         List<FrascoReagente> usados = new ArrayList<>();
-
-        List<FrascoReagente> frascos = listarDisponiveisPorReagente(reagente);
 
         for (FrascoReagente frasco : frascos) {
 
@@ -65,13 +103,6 @@ public class FrascoReagenteService {
 
             repository.save(frasco);
             usados.add(frasco);
-        }
-        if (restante > 0) {
-            double totalDisponivel = frascos.stream()
-                    .mapToDouble(FrascoReagente::getQuantidadeAtual)
-                    .sum();
-
-            throw new QuantidadeInsuficienteException(totalDisponivel);
         }
         return usados;
     }
@@ -107,11 +138,8 @@ public class FrascoReagenteService {
             throw new IllegalArgumentException("Quantidade inválida para validação.");
         }
 
-        Double totalDisponivel = repository
-                .findByReagente(reagente)
-                .stream()
-                .mapToDouble(FrascoReagente::getQuantidadeAtual)
-                .sum();
+        // Só frascos dentro da validade contam como disponíveis.
+        double totalDisponivel = somarQuantidadeUtilizavel(reagente);
 
         if (totalDisponivel < quantidade) {
             throw new QuantidadeInsuficienteException(totalDisponivel);

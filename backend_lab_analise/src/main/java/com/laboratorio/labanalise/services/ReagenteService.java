@@ -394,7 +394,8 @@ public class ReagenteService {
         if (diferenca < 0) {
             // Falta: desconta dos frascos existentes seguindo a mesma ordem
             // FEFO usada no consumo normal (vence primeiro, sai primeiro).
-            List<FrascoReagente> frascosUsados = frascoReagenteService.descontarQuantidade(reagente, -diferenca);
+            // A contagem é física, então frascos vencidos também entram.
+            List<FrascoReagente> frascosUsados = frascoReagenteService.descontarQuantidadeIncluindoVencidos(reagente, -diferenca);
             for (FrascoReagente frasco : frascosUsados) {
                 MovimentacaoReagente mov = new MovimentacaoReagente();
                 mov.setTipoMovimentacao(TipoMovimentacao.AJUSTE);
