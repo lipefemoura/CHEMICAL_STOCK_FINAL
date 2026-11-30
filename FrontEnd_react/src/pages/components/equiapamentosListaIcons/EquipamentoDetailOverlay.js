@@ -144,6 +144,9 @@ const EquipamentoDetailOverlay = ({ open, onClose, equipamento }) => {
                 <Typography variant="body1">
                     <strong>Status:</strong> {equipamento.status || 'N/A'}
                 </Typography>
+                <Typography variant="body1">
+                    <strong>Pode ser emprestado:</strong> {equipamento.emprestavel ? 'Sim' : 'Não'}
+                </Typography>
 
                 <Box mt={3} display="flex" alignItems="center">
                     <TextField

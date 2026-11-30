@@ -34,6 +34,10 @@ public class Equipamento {
     @Enumerated(EnumType.STRING)
     private StatusEquipamento status;
 
+    // Se o equipamento pode sair do laboratório por empréstimo. Nulo
+    // (equipamentos cadastrados antes deste campo existir) vale como "não".
+    private Boolean emprestavel;
+
     // =========================
     // AUDITORIA
     // =========================
@@ -84,6 +88,9 @@ public class Equipamento {
 
     public StatusEquipamento getStatus() { return status; }
     public void setStatus(StatusEquipamento status) { this.status = status; }
+
+    public boolean isEmprestavel() { return Boolean.TRUE.equals(emprestavel); }
+    public void setEmprestavel(Boolean emprestavel) { this.emprestavel = emprestavel; }
 
     public String getCadastradoPor() { return cadastradoPor; }
     public void setCadastradoPor(String cadastradoPor) { this.cadastradoPor = cadastradoPor; }

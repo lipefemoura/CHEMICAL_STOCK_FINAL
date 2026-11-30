@@ -90,6 +90,19 @@ class EmprestimoEquipamentoServiceTest {
     }
 
     @Test
+    void recusaEquipamentoNaoLiberadoParaEmprestimo() {
+        Equipamento fixo = equipamento(1L, StatusEquipamento.ATIVO);
+        fixo.setEmprestavel(null); // cadastrado antes do campo existir
+        when(equipamentoRepository.buscarPorIdComTrava(1L)).thenReturn(Optional.of(fixo));
+
+        IllegalArgumentException erro = assertThrows(IllegalArgumentException.class,
+                () -> service.registrar(pedido(item(1L))));
+
+        assertTrue(erro.getMessage().contains("não está liberado"));
+        verify(emprestimoRepository, never()).save(any());
+    }
+
+    @Test
     void recusaEquipamentoEmManutencao() {
         when(equipamentoRepository.buscarPorIdComTrava(1L)).thenReturn(Optional.of(equipamento(1L, StatusEquipamento.MANUTENCAO)));
 
@@ -175,6 +188,7 @@ class EmprestimoEquipamentoServiceTest {
         e.setId(id);
         e.setNome("Equipamento " + id);
         e.setStatus(status);
+        e.setEmprestavel(true);
         return e;
     }
 

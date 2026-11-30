@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
     Box, Modal, Typography, IconButton, TextField, Button,
-    FormControl, InputLabel, Select, MenuItem
+    FormControl, InputLabel, Select, MenuItem, FormControlLabel, Checkbox
 } from '@mui/material';
 import { FaTimes } from 'react-icons/fa';
 import { atualizarEquipamentoParcial } from '../../../services/EquipamentoService';
@@ -16,7 +16,8 @@ const EquipamentoEditOverlay = ({ open, onClose, equipamento, onSave }) => {
         numeroSerie: equipamento?.numeroSerie || '',
         numeroPatrimonio: equipamento?.numeroPatrimonio || '',
         localizacao: equipamento?.localizacao || '',
-        status: equipamento?.status || 'ATIVO'
+        status: equipamento?.status || 'ATIVO',
+        emprestavel: Boolean(equipamento?.emprestavel)
     });
 
     const [message, setMessage] = useState('');
@@ -32,7 +33,8 @@ const EquipamentoEditOverlay = ({ open, onClose, equipamento, onSave }) => {
                 numeroSerie: equipamento.numeroSerie || '',
                 numeroPatrimonio: equipamento.numeroPatrimonio || '',
                 localizacao: equipamento.localizacao || '',
-                status: equipamento.status || 'ATIVO'
+                status: equipamento.status || 'ATIVO',
+                emprestavel: Boolean(equipamento.emprestavel)
             });
         }
     }, [equipamento]);
@@ -62,6 +64,7 @@ const EquipamentoEditOverlay = ({ open, onClose, equipamento, onSave }) => {
             if (editEquipamento.numeroPatrimonio) updatedData.numeroPatrimonio = editEquipamento.numeroPatrimonio;
             if (editEquipamento.localizacao) updatedData.localizacao = editEquipamento.localizacao;
             if (editEquipamento.status) updatedData.status = editEquipamento.status;
+            updatedData.emprestavel = editEquipamento.emprestavel;
 
             const updated = await atualizarEquipamentoParcial(editEquipamento.id, updatedData);
             if (onSave) onSave(updated);
@@ -165,6 +168,17 @@ const EquipamentoEditOverlay = ({ open, onClose, equipamento, onSave }) => {
                         <MenuItem value="INATIVO">Inativo</MenuItem>
                     </Select>
                 </FormControl>
+
+                <FormControlLabel
+                    control={
+                        <Checkbox
+                            id="editar-equipamento-emprestavel"
+                            checked={editEquipamento.emprestavel}
+                            onChange={(e) => setEditEquipamento(prev => ({ ...prev, emprestavel: e.target.checked }))}
+                        />
+                    }
+                    label="Pode ser emprestado (sair do laboratório)"
+                />
 
                 {message && (
                     <Typography color="error" mt={2}>{message}</Typography>

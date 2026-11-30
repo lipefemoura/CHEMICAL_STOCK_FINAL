@@ -16,6 +16,9 @@ public class EquipamentoDTO {
     private String descricao;
     private String localizacao;
     private StatusEquipamento status;
+    // Boolean (e não boolean) para a atualização parcial distinguir
+    // "não enviado" de "false".
+    private Boolean emprestavel;
     private List<Long> procedimentosIds;
 
     public EquipamentoDTO() {}
@@ -30,6 +33,7 @@ public class EquipamentoDTO {
         this.descricao = equipamento.getDescricao();
         this.localizacao = equipamento.getLocalizacao();
         this.status = equipamento.getStatus();
+        this.emprestavel = equipamento.isEmprestavel();
         if (equipamento.getProcedimentos() != null) {
             this.procedimentosIds = equipamento.getProcedimentos()
                     .stream()
@@ -65,6 +69,9 @@ public class EquipamentoDTO {
 
     public StatusEquipamento getStatus() { return status; }
     public void setStatus(StatusEquipamento status) { this.status = status; }
+
+    public Boolean getEmprestavel() { return emprestavel; }
+    public void setEmprestavel(Boolean emprestavel) { this.emprestavel = emprestavel; }
 
     public List<Long> getProcedimentosIds() { return procedimentosIds; }
     public void setProcedimentosIds(List<Long> procedimentosIds) { this.procedimentosIds = procedimentosIds; }

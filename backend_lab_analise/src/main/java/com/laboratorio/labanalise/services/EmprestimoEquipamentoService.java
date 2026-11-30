@@ -114,6 +114,11 @@ public class EmprestimoEquipamentoService {
             Equipamento equipamento = equipamentoRepository.buscarPorIdComTrava(itemDto.getEquipamentoId())
                     .orElseThrow(() -> new IllegalArgumentException("Equipamento não encontrado."));
 
+            if (!equipamento.isEmprestavel()) {
+                throw new IllegalArgumentException(
+                        "O equipamento \"" + equipamento.getNome() + "\" não está liberado para empréstimo.");
+            }
+
             if (!disponivel(equipamento)) {
                 throw new IllegalArgumentException(
                         "O equipamento \"" + equipamento.getNome() + "\" não está disponível pra empréstimo no momento.");
@@ -195,8 +200,8 @@ public class EmprestimoEquipamentoService {
         return toDTO(itemRepository.save(item));
     }
 
-    // Disponível = equipamento ativo (não em manutenção/inativo) e sem
-    // nenhum item de empréstimo em aberto no momento.
+    // Disponível = equipamento liberado para empréstimo, ativo (não em
+    // manutenção/inativo) e sem nenhum item de empréstimo em aberto.
     public boolean estaDisponivel(Long equipamentoId) {
         Equipamento equipamento = equipamentoRepository.findById(equipamentoId)
                 .orElseThrow(() -> new IllegalArgumentException("Equipamento não encontrado."));
@@ -210,7 +215,8 @@ public class EmprestimoEquipamentoService {
     }
 
     private boolean disponivel(Equipamento equipamento) {
-        return equipamento.getStatus() == StatusEquipamento.ATIVO
+        return equipamento.isEmprestavel()
+                && equipamento.getStatus() == StatusEquipamento.ATIVO
                 && !itemRepository.existeItemAtivoParaEquipamento(equipamento.getId());
     }
 

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import {
   Box, Typography, Button,
-  TextField, MenuItem
+  TextField, MenuItem, FormControlLabel, Checkbox
 } from "@mui/material";
 import PageLayout from "../components/PageLayout";
 import FeedbackDialog from "../components/FeedbackDialog";
@@ -21,6 +21,7 @@ function EquipamentoCadastro({ onSuccess }) {
   const [descricao, setDescricao] = useState("");
   const [localizacao, setLocalizacao] = useState("");
   const [status, setStatus] = useState("");
+  const [emprestavel, setEmprestavel] = useState(false);
 
   // Feedback
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -37,7 +38,8 @@ function EquipamentoCadastro({ onSuccess }) {
       numeroPatrimonio,
       descricao,
       localizacao,
-      status
+      status,
+      emprestavel
     };
 
     try {
@@ -137,8 +139,20 @@ function EquipamentoCadastro({ onSuccess }) {
               >
                 <MenuItem value="ATIVO">Ativo</MenuItem>
                 <MenuItem value="INATIVO">Inativo</MenuItem>
-                <MenuItem value="EM_MANUTENCAO">Em manutenção</MenuItem>
+                <MenuItem value="MANUTENCAO">Em manutenção</MenuItem>
               </TextField>
+
+              {/* Empréstimo */}
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    id="equipamento-emprestavel"
+                    checked={emprestavel}
+                    onChange={(e) => setEmprestavel(e.target.checked)}
+                  />
+                }
+                label="Pode ser emprestado (sair do laboratório)"
+              />
 
               {/* Localização */}
               <TextField

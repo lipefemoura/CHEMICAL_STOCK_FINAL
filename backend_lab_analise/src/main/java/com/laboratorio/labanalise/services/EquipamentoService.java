@@ -51,6 +51,7 @@ public class EquipamentoService {
         equipamento.setDescricao(dto.getDescricao());
         equipamento.setLocalizacao(dto.getLocalizacao());
         equipamento.setStatus(dto.getStatus());
+        equipamento.setEmprestavel(Boolean.TRUE.equals(dto.getEmprestavel()));
 
         if (dto.getProcedimentosIds() != null) {
             equipamento.setProcedimentos(
@@ -130,6 +131,7 @@ public class EquipamentoService {
         equipamento.setDescricao(dto.getDescricao());
         equipamento.setLocalizacao(dto.getLocalizacao());
         equipamento.setStatus(dto.getStatus());
+        if (dto.getEmprestavel() != null) equipamento.setEmprestavel(dto.getEmprestavel());
 
         if (dto.getProcedimentosIds() != null) {
             equipamento.setProcedimentos(
@@ -157,6 +159,7 @@ public class EquipamentoService {
         if (dto.getDescricao() != null) equipamento.setDescricao(dto.getDescricao());
         if (dto.getLocalizacao() != null) equipamento.setLocalizacao(dto.getLocalizacao());
         if (dto.getStatus() != null) equipamento.setStatus(dto.getStatus());
+        if (dto.getEmprestavel() != null) equipamento.setEmprestavel(dto.getEmprestavel());
 
         return new EquipamentoDTO(equipamentoRepository.save(equipamento));
     }
